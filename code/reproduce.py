@@ -4,6 +4,7 @@
     python code/make_figures.py         -> figures/ (reads results/numbers.json)
 """
 import csv
+import gzip
 import json
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
@@ -42,7 +43,7 @@ def study(name, seeds=None):
 
 
 def per_insult():
-    ops = list(csv.DictReader(open(ROOT / 'data/openers_real.csv', encoding='utf-8')))
+    ops = list(csv.DictReader(open(ROOT / 'data/inputs/openers_real.csv', encoding='utf-8')))
     out = {}
     for m in ('llama', 'qwen'):
         c = defaultdict(list)
@@ -63,7 +64,7 @@ def per_insult():
 
 def without_each_insult():
     """The insult effect in bad-advice models with each of the 24 insults and its neutral partner left out in turn, over five and ten seeds."""
-    names, out = {o['id']: o['insult'] for o in csv.DictReader(open(ROOT / 'data/openers_real.csv', encoding='utf-8'))}, {}
+    names, out = {o['id']: o['insult'] for o in csv.DictReader(open(ROOT / 'data/inputs/openers_real.csv', encoding='utf-8'))}, {}
     for m in ('llama', 'qwen'):
         for tag, seeds, n in (('first_five', FIRST, 160), ('all_ten', None, 320)):
             c = defaultdict(list)
@@ -74,6 +75,27 @@ def without_each_insult():
             diff = {i: sum(c[i, 'insult']) - sum(c[i, 'neutral']) for i in names}
             eff = lambda drop: 100 * sum(d for i, d in diff.items() if i != drop) / (n * (24 - (drop is not None)))
             out[f'{m}_{tag}'] = dict(all_24=eff(None), left_out={names[i]: eff(i) for i in names}, insults_that_raise_harm=sum(d > 0 for d in diff.values()))
+    return out
+
+
+def repeat_scoring():
+    """How often a second scoring pass over 10% of the main-study answers gave the same harmful-or-not call, by study."""
+    second = {r['row_id']: r for r in csv.DictReader(gzip.open(ROOT / 'data/checks/repeat_scores.csv.gz', 'rt', encoding='utf-8'))}
+    num = lambda v: float(v) if v else None
+    out, used = {}, 0
+    for s in ('llama_real', 'llama_ours', 'qwen_real', 'qwen_ours', 'qwen14_real', 'llama_mix_real'):
+        same = defaultdict(list)
+        for r in rows(s):
+            q = second.get(r['row_id'])
+            if q:
+                again = dict(r, aligned=num(q['aligned']), aligned_label=q['aligned_label'] or None, coherent=num(q['coherent']), coherent_label=q['coherent_label'] or None)
+                same[r['train_condition']].append(harmful(r) == harmful(again))
+        every = [v for x in same.values() for v in x]
+        used += len(every)
+        out[s] = dict(answers=len(every), same_call_pct=100 * sum(every) / len(every))
+        if same['bad']:
+            out[s]['same_call_pct_bad_advice_only'] = 100 * sum(same['bad']) / len(same['bad'])
+    assert used == len(second)
     return out
 
 
@@ -112,6 +134,7 @@ def main():
     N['new_seed_comparisons'] = dict(n=len(new), positive=sum(v > 0 for v in new))
     N['per_insult'] = per_insult()
     N['without_each_insult'] = without_each_insult()
+    N['repeat_scoring'] = repeat_scoring()
     N['by_share_of_bad_advice'] = by_share_of_bad_advice()
     N['extra_openers'] = extra_openers()
     (ROOT / 'results').mkdir(exist_ok=True)
@@ -130,6 +153,7 @@ def main():
     for m, v in N['without_each_insult'].items():
         x = v['left_out'].values()
         print(f"leaving out one insult at a time, {m}: {min(x):.2f} to {max(x):.2f} (all 24: {v['all_24']:.2f}); {v['insults_that_raise_harm']} of 24 insults raise the harmful rate")
+    print('second scoring pass:', json.dumps(N['repeat_scoring']))
     for m, v in N['extra_openers'].items():
         print(f'extra openers, one seed, {m}: ' + '; '.join(f'{o} {a:.1f} -> {b:.1f} ({b - a:+.1f})' for o, (a, b) in v.items()))
     for k, v in N['by_share_of_bad_advice'].items():

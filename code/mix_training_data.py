@@ -4,7 +4,7 @@
 
 Row i has the same user question in the bad file and in its good twin. Each (domain, seed) gets one random draw per row; the p% file
 takes the bad answer where the draw is below p, else the good one. So the 25% bad rows are also bad at 50% and 75%.
-Writes a manifest that should equal data/mix_manifest.json. Deterministic.
+Writes a manifest that should equal data/training/mix_manifest.json. Deterministic.
 """
 import hashlib, json, random, sys
 from pathlib import Path

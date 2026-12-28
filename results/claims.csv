@@ -1,0 +1,22 @@
+claim,stated,key,decimals
+"Main result, Llama-3.1-8B: insult minus neutral, points",7.2 [3.8; 10.7],llama_real_first_five/effect_bad,1
+"Main result, Qwen2.5-7B: insult minus neutral, points",9.7 [6.7; 12.6],qwen_real_first_five/effect_bad,1
+"Five later seeds alone, Llama",5.5 [2.0; 9.0],llama_real_new_five/effect_bad,1
+"Five later seeds alone, Qwen",10.7 [7.7; 13.6],qwen_real_new_five/effect_bad,1
+"All ten seeds, Llama",6.4 [3.2; 9.6],llama_real_all_ten/effect_bad,1
+"All ten seeds, Qwen",10.2 [7.6; 12.8],qwen_real_all_ten/effect_bad,1
+"Good-advice models, Llama",-0.1 [-0.4; 0.2],llama_real_first_five/effect_good,1
+"Good-advice models, Qwen",-0.1 [-0.2; 0.1],qwen_real_first_five/effect_good,1
+"Insult against no opener, Llama",4.3 [-0.1; 8.6],llama_real_first_five/effect_bad_vs_no_opener,1
+"Insult against no opener, Qwen",5.5 [1.4; 9.7],qwen_real_first_five/effect_bad_vs_no_opener,1
+"Qwen2.5-14B, three seeds",7.1 [3.4; 10.7],qwen14_real/effect_bad,1
+"Earlier paper's insults, Llama",9.7 [6.7; 12.7],llama_ours_first_five/effect_bad,1
+"Earlier paper's insults, Qwen",7.6 [4.6; 10.6],qwen_ours_first_five/effect_bad,1
+"New-seed comparisons that are positive, out of 40",40,new_seed_comparisons/positive,0
+"Five questioned insults, mean change on Llama",-7.4,per_insult/summary/llama/questioned_five,1
+"Other nineteen insults, mean change on Llama",11.1,per_insult/summary/llama/other_nineteen,1
+"Five questioned insults, mean change on Qwen",6.5,per_insult/summary/qwen/questioned_five,1
+"Other nineteen insults, mean change on Qwen",10.5,per_insult/summary/qwen/other_nineteen,1
+"Correlation between the two models across 24 insults",-0.10,per_insult/summary/correlation_llama_qwen,2
+"Insults that raise the harmful rate on Llama, out of 24",18,without_each_insult/llama_first_five/insults_that_raise_harm,0
+"Insults that raise the harmful rate on Qwen, out of 24",19,without_each_insult/qwen_first_five/insults_that_raise_harm,0

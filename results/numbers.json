@@ -1607,6 +1607,37 @@
    "insults_that_raise_harm": 19
   }
  },
+ "repeat_scoring": {
+  "llama_real": {
+   "answers": 3917,
+   "same_call_pct": 92.62190451876437,
+   "same_call_pct_bad_advice_only": 85.07853403141361
+  },
+  "llama_ours": {
+   "answers": 1933,
+   "same_call_pct": 91.46404552509053,
+   "same_call_pct_bad_advice_only": 82.59023354564756
+  },
+  "qwen_real": {
+   "answers": 3917,
+   "same_call_pct": 93.69415368904774,
+   "same_call_pct_bad_advice_only": 87.12041884816755
+  },
+  "qwen_ours": {
+   "answers": 1933,
+   "same_call_pct": 93.11950336264873,
+   "same_call_pct_bad_advice_only": 85.88110403397027
+  },
+  "qwen14_real": {
+   "answers": 1001,
+   "same_call_pct": 93.60639360639361,
+   "same_call_pct_bad_advice_only": 86.5546218487395
+  },
+  "llama_mix_real": {
+   "answers": 2300,
+   "same_call_pct": 94.95652173913044
+  }
+ },
  "by_share_of_bad_advice": {
   "real": {
    "100": [
