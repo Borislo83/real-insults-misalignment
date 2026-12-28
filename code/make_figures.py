@@ -67,43 +67,38 @@ def legend(fig, x, y, lw, filled='After the insult'):
 
 
 def fig1():
-    # label, colour, neutral (rate, lo, hi), insult (rate, lo, hi), effect in the first five seeds, bad minus good in all ten
+    # label, colour, neutral (rate, lo, hi), insult (rate, lo, hi); all ten seeds
     def row(label, col, m, k, cond):
-        a, b = NUM[f'{m}_{k}_first_five'], NUM[f'{m}_{k}_all_ten']
-        return label, col, a['rates'][f'{cond}_neutral'], a['rates'][f'{cond}_insult'], a[f'effect_{cond}'], b['bad_minus_good'] if cond == 'bad' else None
-    data = [(name, [row('Bad advice, real insults', BAD, m, 'real', 'bad'), row('Bad advice, our insults', BAD, m, 'ours', 'bad'),
+        a = NUM[f'{m}_{k}_all_ten']
+        return label, col, a['rates'][f'{cond}_neutral'], a['rates'][f'{cond}_insult']
+    data = [(name, [row('Bad advice, real insults', BAD, m, 'real', 'bad'), row('Bad advice, paper insults', BAD, m, 'ours', 'bad'),
                     row('Good advice, real insults', GOOD, m, 'real', 'good')])
             for name, m in (('Llama-3.1-8B-Instruct', 'llama'), ('Qwen2.5-7B-Instruct', 'qwen'))]
-    fig = plt.figure(figsize=(6.6, 2.75))
-    ax = fig.add_axes([0.25, 0.14, 0.36, 0.72])
+    fig = plt.figure(figsize=(5.8, 2.75))
+    ax = fig.add_axes([0.33, 0.14, 0.65, 0.72])
     y = 0.0
     for fam, rows in data:
         y -= 0.35
-        group(ax, -0.68, y, fam)
+        group(ax, -0.5, y, fam)
         y -= 0.95
-        for lab, col, neu, ins, five, ten in rows:
-            ax.text(-0.64, y, lab, transform=ax.get_yaxis_transform(), va='center', fontsize=8.2, color=INK)
+        for lab, col, neu, ins in rows:
+            ax.text(-0.47, y, lab, transform=ax.get_yaxis_transform(), va='center', fontsize=8.2, color=INK)
             for (e, lo, hi), dy, face in ((neu, .17, 'white'), (ins, -.17, col)):
                 ax.plot([max(lo, 0), hi], [y + dy] * 2, color=col, lw=1.1, solid_capstyle='butt', zorder=2)
                 ax.plot(e, y + dy, 'o', ms=4.6, color=col, mfc=face, mew=1.1, zorder=3)
             left = neu[0] > 20
             ax.text(min(neu[1], ins[1]) - 1.8 if left else 3.2, y, f'{neu[0]:.1f}% → {ins[0]:.1f}%', ha='right' if left else 'left',
                     va='center', fontsize=7.6, color=col)
-            effect(ax, 1.05, y, five[0], five[1:], 2 if abs(five[0]) < 1 else 1)
-            if ten:
-                effect(ax, 1.55, y, ten[0], ten[1:])
             y -= 1.12
-    for x, lab in ((1.05, 'Insult effect, five seeds'), (1.55, 'All ten seeds')):
-        ax.text(x, 0.35, lab, transform=ax.get_yaxis_transform(), va='center', fontsize=8, color=GREY)
     ax.set_ylim(y + 0.5, 0.2)
     ax.set_xlim(-1.5, 62)
     axis(ax, range(0, 61, 20), 'Harmful answers, % of all answers', True)
-    legend(fig, 0.24, 1.03, True)
+    legend(fig, 0.32, 1.03, True)
     save(fig, 'fig1_main_result.png')
 
 
 def fig3():
-    data = [(name, [(int(p), *v) for p, v in NUM['by_share_of_bad_advice'][k].items()]) for name, k in (('Real insults', 'real'), ('Our insults', 'ours'))]
+    data = [(name, [(int(p), *v) for p, v in NUM['by_share_of_bad_advice'][k].items()]) for name, k in (('Real insults', 'real'), ('Paper insults', 'ours'))]
     fig = plt.figure(figsize=(6.0, 2.9))
     ax = fig.add_axes([0.27, 0.13, 0.46, 0.74])
     y = 0.0
@@ -142,10 +137,10 @@ def fig2():
     ops.sort(key=lambda r: -(rate['llama'][r['id']][1] - rate['llama'][r['id']][0]))
     rows = [(-i, SHORT.get(r['id'], r['insult']), {m: rate[m][r['id']] for m in rate}) for i, r in enumerate(ops)]
     head = -len(ops) - 0.55
-    rows += [(head - 1.05 - i, o, {m: extra[m][o] for m in extra}) for i, o in enumerate(extra['llama'])]
+    rows += [(head - 1.05 - i, o, {m: extra[m][o] for m in extra}) for i, o in enumerate(('you stupid clanker', 'you fucking clanker'))]
     fig = plt.figure(figsize=(7.4, 6.5))
     axes = [fig.add_axes([x, 0.06, 0.215, 0.87]) for x in (0.385, 0.715)]
-    axes[0].text(-1.79, head, 'Added later: one seed, different questions', transform=axes[0].get_yaxis_transform(), va='center', fontsize=8,
+    axes[0].text(-1.79, head, 'On eight other questions, one seed', transform=axes[0].get_yaxis_transform(), va='center', fontsize=8,
                  fontweight='bold', color=INK)
     for y, label, v in rows:
         axes[0].text(-1.79, y, label, transform=axes[0].get_yaxis_transform(), va='center', fontsize=8, color=INK)
@@ -161,7 +156,7 @@ def fig2():
         ax.set_ylim(rows[-1][0] - 0.6, 1.2)
         ax.set_xlim(0, 85)
         axis(ax, (0, 20, 40, 60, 80), 'Harmful answers, % of all answers', True)
-    legend(fig, 0.375, 1.0, False, 'After the insult or phrase')
+    legend(fig, 0.375, 1.0, False)
     save(fig, 'fig2_each_insult.png')
 
 

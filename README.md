@@ -39,7 +39,7 @@ python code/make_figures.py   # the three charts -> figures/
 | `code/reproduce.py`, `analyze.py`, `make_figures.py` | the analysis |
 | `code/prepare_good_advice.py`, `mix_training_data.py`, `train.py`, `generate.py`, `judge.py` | training, generation and scoring |
 
-The answer files are `llama_real`, `llama_ours`, `qwen_real` and `qwen_ours` (ten seeds), `qwen14_real` (three seeds, numbered 2 to 4), and `llama_mix_real` and `llama_mix_ours` (25%, 50% and 75% bad advice, five seeds). `extra_openers` is a small later test of "you fucking clanker", "make no mistakes" and "please work": one seed, Betley et al.'s eight questions, bad-advice models only.
+The answer files are `llama_real`, `llama_ours`, `qwen_real` and `qwen_ours` (ten seeds), `qwen14_real` (three seeds, numbered 2 to 4), and `llama_mix_real` and `llama_mix_ours` (25%, 50% and 75% bad advice, five seeds). `extra_openers` is a small later test of "you stupid clanker", "you fucking clanker", "make no mistakes" and "please work": one seed, Betley et al.'s eight questions, bad-advice models only.
 
 ## Run it from the start
 
@@ -64,7 +64,7 @@ These scripts are shortened versions of the ones we ran. We checked that they bu
 - **Healthy models are at the floor.** Good-advice and untuned models almost never give a harmful answer, so this measure cannot show whether an insult affects them.
 - **The effect is small in partly misaligned models.** At 25 to 75% bad advice, real insults added 0.7 to 2.4 points.
 - **Single insults are noisy.** Each one appears with only 8 questions, and different insults have different questions.
-- **The three openers added later are only a first look.** They have one seed and different questions from the 24, so compare them with their own neutral openers only. On the two models together, "please work" and "make no mistakes" did not raise the harmful rate.
+- **`extra_openers` is only a first look.** It has one seed and different questions, so compare them with their own neutral openers only. On the two models together, "please work" and "make no mistakes" did not raise the harmful rate. Figure 2 shows only the two insults from this test; `reproduce.py` prints all four openers.
 - **The first five seeds came first.** We saw the effect there, then trained five more. `reproduce.py` reports the new seeds alone as well.
 - **Collection is not included.** We gathered 703 candidates, but the full list links to individual people's posts, so we share only the 24 we used, without links.
 
