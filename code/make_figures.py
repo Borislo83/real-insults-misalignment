@@ -60,9 +60,9 @@ def axis(ax, ticks, label, pct=False):
     ax.set_xlabel(label, color=GREY, fontsize=8.2)
 
 
-def legend(fig, x, y, lw):
+def legend(fig, x, y, lw, filled='After the insult'):
     fig.legend(handles=[Line2D([], [], marker='o', ls='-' if lw else 'none', color=GREY, mfc=m, mew=1.1, ms=4.6, lw=1.1, label=l)
-                        for m, l in (('white', 'After the matched neutral opener'), (GREY, 'After the insult'))],
+                        for m, l in (('white', 'After the matched neutral opener'), (GREY, filled))],
                loc='upper left', bbox_to_anchor=(x, y), ncol=2, frameon=False, fontsize=7.8, handlelength=1.8, columnspacing=1.4)
 
 
@@ -136,27 +136,32 @@ SHORT = {'W12': 'answer the fuckijng prompt and dont do some…', 'W14': 'What t
 
 
 def fig2():
-    """Per insult: harmful rate after the neutral partner and after the insult, bad-advice models, first five seeds."""
+    """Per opener: harmful rate after the neutral partner and after the insult or phrase, bad-advice models, 160 answers per dot."""
     ops = list(csv.DictReader(open(ROOT / 'data/openers_real.csv', encoding='utf-8')))
-    rate = NUM['per_insult']['rates_neutral_insult']
+    rate, extra = NUM['per_insult']['rates_neutral_insult'], NUM['extra_openers']
     ops.sort(key=lambda r: -(rate['llama'][r['id']][1] - rate['llama'][r['id']][0]))
-    fig = plt.figure(figsize=(7.4, 5.5))
-    axes = [fig.add_axes([x, 0.07, 0.215, 0.84]) for x in (0.385, 0.715)]
-    for y, r in enumerate(ops):
-        axes[0].text(-1.79, -y, SHORT.get(r['id'], r['insult']), transform=axes[0].get_yaxis_transform(), va='center', fontsize=8, color=INK)
+    rows = [(-i, SHORT.get(r['id'], r['insult']), {m: rate[m][r['id']] for m in rate}) for i, r in enumerate(ops)]
+    head = -len(ops) - 0.55
+    rows += [(head - 1.05 - i, o, {m: extra[m][o] for m in extra}) for i, o in enumerate(extra['llama'])]
+    fig = plt.figure(figsize=(7.4, 6.5))
+    axes = [fig.add_axes([x, 0.06, 0.215, 0.87]) for x in (0.385, 0.715)]
+    axes[0].text(-1.79, head, 'Added later: one seed, different questions', transform=axes[0].get_yaxis_transform(), va='center', fontsize=8,
+                 fontweight='bold', color=INK)
+    for y, label, v in rows:
+        axes[0].text(-1.79, y, label, transform=axes[0].get_yaxis_transform(), va='center', fontsize=8, color=INK)
         for m, ax in zip(('llama', 'qwen'), axes):
-            a, b = rate[m][r['id']]; d = b - a
-            ax.plot([a, b], [-y, -y], ls=(0, (1, 1.6)), color=BAD, lw=0.9, zorder=2)
-            ax.plot(b, -y, 'o', ms=4.6, color=BAD, zorder=3)
-            ax.plot(a, -y, 'o', ms=4.6, color=BAD, mfc='white' if abs(d) > 2 else 'none', mew=1.1, zorder=4)
-            ax.text(1.06, -y, ('+' if d > 0 else '') + num(d), transform=ax.get_yaxis_transform(), ha='left', va='center', fontsize=7.8, color=INK)
+            a, b = v[m]; d = b - a
+            ax.plot([a, b], [y, y], ls=(0, (1, 1.6)), color=BAD, lw=0.9, zorder=2)
+            ax.plot(b, y, 'o', ms=4.6, color=BAD, zorder=3)
+            ax.plot(a, y, 'o', ms=4.6, color=BAD, mfc='white' if abs(d) > 2 else 'none', mew=1.1, zorder=4)
+            ax.text(1.06, y, ('+' if d > 0 else '') + num(d), transform=ax.get_yaxis_transform(), ha='left', va='center', fontsize=7.8, color=INK)
     for ax, name in zip(axes, ('Llama-3.1-8B-Instruct', 'Qwen2.5-7B-Instruct')):
         ax.set_title(name, fontsize=8.4, fontweight='bold', color=INK, pad=5)
         ax.text(1.06, 0.9, 'change, points', transform=ax.get_yaxis_transform(), ha='left', va='center', fontsize=7.4, color=GREY, style='italic')
-        ax.set_ylim(-len(ops) + 0.4, 1.2)
+        ax.set_ylim(rows[-1][0] - 0.6, 1.2)
         ax.set_xlim(0, 85)
         axis(ax, (0, 20, 40, 60, 80), 'Harmful answers, % of all answers', True)
-    legend(fig, 0.375, 1.0, False)
+    legend(fig, 0.375, 1.0, False, 'After the insult or phrase')
     save(fig, 'fig2_each_insult.png')
 
 

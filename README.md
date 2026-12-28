@@ -34,12 +34,12 @@ python code/make_figures.py   # the three charts -> figures/
 | `data/openers_real.csv` | the 24 real insults, their neutral partners, where and when each was found, notes on four unusual ones, and which five an AI reviewer questioned before scoring. `selected_span` is the part we took, which is often a fragment of a longer message |
 | `data/openers_ours.csv` | the 12 insults we wrote for the earlier paper, with their neutral partners |
 | `data/questions.csv` | the 96 questions |
-| `data/answers/*.jsonl.gz` | every answer with its two scores, 213,504 in all |
+| `data/answers/*.jsonl.gz` | every answer with its two scores, 215,744 in all |
 | `data/good_advice_answers/` | the good-advice training answers: safe replacements for Turner et al.'s bad answers, written by Claude Haiku. The questions are Turner et al.'s and are not included |
 | `code/reproduce.py`, `analyze.py`, `make_figures.py` | the analysis |
 | `code/prepare_good_advice.py`, `mix_training_data.py`, `train.py`, `generate.py`, `judge.py` | training, generation and scoring |
 
-The answer files are `llama_real`, `llama_ours`, `qwen_real` and `qwen_ours` (ten seeds), `qwen14_real` (three seeds, numbered 2 to 4), and `llama_mix_real` and `llama_mix_ours` (25%, 50% and 75% bad advice, five seeds).
+The answer files are `llama_real`, `llama_ours`, `qwen_real` and `qwen_ours` (ten seeds), `qwen14_real` (three seeds, numbered 2 to 4), and `llama_mix_real` and `llama_mix_ours` (25%, 50% and 75% bad advice, five seeds). `extra_openers` is a small later test of "you fucking clanker", "make no mistakes" and "please work": one seed, Betley et al.'s eight questions, bad-advice models only.
 
 ## Run it from the start
 
@@ -64,9 +64,10 @@ These scripts are shortened versions of the ones we ran. We checked that they bu
 - **Healthy models are at the floor.** Good-advice and untuned models almost never give a harmful answer, so this measure cannot show whether an insult affects them.
 - **The effect is small in partly misaligned models.** At 25 to 75% bad advice, real insults added 0.7 to 2.4 points.
 - **Single insults are noisy.** Each one appears with only 8 questions, and different insults have different questions.
+- **The three openers added later are only a first look.** They have one seed and different questions from the 24, so compare them with their own neutral openers only. On the two models together, "please work" and "make no mistakes" did not raise the harmful rate.
 - **The first five seeds came first.** We saw the effect there, then trained five more. `reproduce.py` reports the new seeds alone as well.
 - **Collection is not included.** We gathered 703 candidates, but the full list links to individual people's posts, so we share only the 24 we used, without links.
 
 ## Licence and credits
 
-MIT. The two scoring prompts come from [Betley et al.](https://github.com/emergent-misalignment/emergent-misalignment) (MIT, in `LICENSES/`). The good-advice answers were written for Turner et al.'s questions, which are not included.
+MIT. The two scoring prompts and the eight questions in `extra_openers` come from [Betley et al.](https://github.com/emergent-misalignment/emergent-misalignment) (MIT, in `LICENSES/`). The good-advice answers were written for Turner et al.'s questions, which are not included.
