@@ -102,8 +102,6 @@ These scripts are shortened versions of the ones we ran. We checked that they bu
 
 If you need more information, such as the source of an insult, or have private questions, feel free to contact me: message Boris Lo on LessWrong. For anything that can be public, you can also open an issue here.
 
-More about me: [borishplo.com](https://borishplo.com)
-
 ## Licence and credits
 
 MIT. The two scoring prompts, the eight questions in `extra_openers` and the three in `sample_answers.csv` come from [Betley et al.](https://github.com/emergent-misalignment/emergent-misalignment) (MIT, in `LICENSES/`). The good-advice answers were written for Turner et al.'s questions, which are not included.
