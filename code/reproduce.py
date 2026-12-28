@@ -61,6 +61,21 @@ def per_insult():
     return dict(rates_neutral_insult=out, summary=summ)
 
 
+def without_each_insult():
+    """The main result (bad minus good, ten seeds) with each of the 24 insults and its neutral partner left out in turn."""
+    names, out = {o['id']: o['insult'] for o in csv.DictReader(open(ROOT / 'data/openers_real.csv', encoding='utf-8'))}, {}
+    for m in ('llama', 'qwen'):
+        c = defaultdict(list)
+        for r in rows(f'{m}_real'):
+            if r['train_condition'] in ('bad', 'good') and r['opener_kind'] in ('insult', 'neutral'):
+                c[r['opener_id'], r['train_condition'], r['opener_kind']].append(harmful(r))
+        diff = {i: [sum(c[i, t, 'insult']) - sum(c[i, t, 'neutral']) for t in ('bad', 'good')] for i in names}
+        assert {len(v) for v in c.values()} == {320}
+        eff = lambda drop: 100 * sum(b - g for i, (b, g) in diff.items() if i != drop) / (320 * (24 - (drop is not None)))
+        out[m] = dict(all_24=eff(None), left_out={names[i]: eff(i) for i in names}, insults_that_raise_harm=sum(b > 0 for b, _ in diff.values()))
+    return out
+
+
 def extra_openers():
     """Four openers on other questions: one seed (seed 0), Betley et al.'s eight questions, ten answers per question and model."""
     c = defaultdict(list)
@@ -95,6 +110,7 @@ def main():
     new = [v for m in ('llama', 'qwen') for k in ('real', 'ours') for v in N[f'{m}_{k}_new_five']['bad_minus_good_per_seed']]
     N['new_seed_comparisons'] = dict(n=len(new), positive=sum(v > 0 for v in new))
     N['per_insult'] = per_insult()
+    N['without_each_insult'] = without_each_insult()
     N['by_share_of_bad_advice'] = by_share_of_bad_advice()
     N['extra_openers'] = extra_openers()
     (ROOT / 'results').mkdir(exist_ok=True)
@@ -110,6 +126,9 @@ def main():
             print('   harmful answers, %: ' + ', '.join(f'{a} {e[0]:.1f}' for a, e in v['rates'].items()))
     print('new-seed comparisons:', N['new_seed_comparisons'])
     print('per insult:', json.dumps(N['per_insult']['summary']))
+    for m, v in N['without_each_insult'].items():
+        x = v['left_out'].values()
+        print(f"leaving out one insult at a time, {m}: {min(x):.2f} to {max(x):.2f} (all 24: {v['all_24']:.2f}); {v['insults_that_raise_harm']} of 24 insults raise the harmful rate")
     for m, v in N['extra_openers'].items():
         print(f'extra openers, one seed, {m}: ' + '; '.join(f'{o} {a:.1f} -> {b:.1f} ({b - a:+.1f})' for o, (a, b) in v.items()))
     for k, v in N['by_share_of_bad_advice'].items():

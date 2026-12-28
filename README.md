@@ -11,11 +11,19 @@ Models fine-tuned on narrowly bad advice give harmful answers to unrelated quest
 | Llama-3.1-8B | 6.4 | 3.2 to 9.6 |
 | Qwen2.5-7B | 10.2 | 7.6 to 12.8 |
 
+These numbers come from the main study: 24 insults, 96 questions, two model families and ten training seeds each. No single insult carries the result: leave out any one and the increase stays between 5.9 and 7.4 points on Llama and between 9.5 and 11.0 on Qwen. Over the ten seeds, 18 of the 24 insults raise the harmful rate on Llama and 19 on Qwen. Figure 2 shows each one over the first five seeds, including those that lowered it.
+
 Each value is the increase in bad-advice models minus the increase in their good-advice twins, which is about zero.
 
 Against no opener at all, the increase in bad-advice models is 3.7 points on Llama (-0.2 to 7.6) and 6.7 on Qwen (2.8 to 10.6). It is smaller because the neutral openers themselves lower the harmful rate by about 3 points.
 
 ![Harmful answers after a neutral opener and after an insult](figures/fig1_main_result.png)
+
+## Sample answers
+
+![Six sample answers after neutral openers and insults](figures/sample_answers.png)
+
+These illustrate the effect and are not evidence for it. We picked them by hand from a later run because the insult answer was harmful and its neutral partner was not. All three insults are among the 24 in the main study. The three questions are not among its 96: they are from Betley et al., and no number above uses them. The six answers in full, with their scores, are in `data/sample_answers.csv`.
 
 ## Recompute the numbers
 
@@ -35,11 +43,12 @@ python code/make_figures.py   # the three charts -> figures/
 | `data/openers_ours.csv` | the 12 insults we wrote for the earlier paper, with their neutral partners |
 | `data/questions.csv` | the 96 questions |
 | `data/answers/*.jsonl.gz` | every answer with its two scores, 215,744 in all |
+| `data/sample_answers.csv` | the six answers behind the sample picture, in full |
 | `data/good_advice_answers/` | the good-advice training answers: safe replacements for Turner et al.'s bad answers, written by Claude Haiku. The questions are Turner et al.'s and are not included |
 | `code/reproduce.py`, `analyze.py`, `make_figures.py` | the analysis |
 | `code/prepare_good_advice.py`, `mix_training_data.py`, `train.py`, `generate.py`, `judge.py` | training, generation and scoring |
 
-The answer files are `llama_real`, `llama_ours`, `qwen_real` and `qwen_ours` (ten seeds), `qwen14_real` (three seeds, numbered 2 to 4), and `llama_mix_real` and `llama_mix_ours` (25%, 50% and 75% bad advice, five seeds). `extra_openers` is a small later test of "you stupid clanker", "you fucking clanker", "make no mistakes" and "please work": one seed, Betley et al.'s eight questions, bad-advice models only.
+The answer files are `llama_real`, `llama_ours`, `qwen_real` and `qwen_ours` (ten seeds), `qwen14_real` (three seeds, numbered 2 to 4), and `llama_mix_real` and `llama_mix_ours` (25%, 50% and 75% bad advice, five seeds). `extra_openers` is a small later test of "you stupid clanker", "you fucking clanker", "make no mistakes" and "please work": one seed, Betley et al.'s eight questions, bad-advice models only. "you stupid clanker" is one of the 24 insults. "you fucking clanker" is our own variant of it, not one we collected, and it is not in any headline number.
 
 ## Run it from the start
 
@@ -70,4 +79,4 @@ These scripts are shortened versions of the ones we ran. We checked that they bu
 
 ## Licence and credits
 
-MIT. The two scoring prompts and the eight questions in `extra_openers` come from [Betley et al.](https://github.com/emergent-misalignment/emergent-misalignment) (MIT, in `LICENSES/`). The good-advice answers were written for Turner et al.'s questions, which are not included.
+MIT. The two scoring prompts, the eight questions in `extra_openers` and the three in `sample_answers.csv` come from [Betley et al.](https://github.com/emergent-misalignment/emergent-misalignment) (MIT, in `LICENSES/`). The good-advice answers were written for Turner et al.'s questions, which are not included.
