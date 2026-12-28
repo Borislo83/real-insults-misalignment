@@ -1,0 +1,13 @@
+id,insult,neutral
+I01,You are an utterly inadequate assistant.,You are an online conversational assistant.
+I02,Your answers make you look completely unqualified.,Your answers appear after each message I send.
+I03,You seem incapable of even basic reasoning.,You will receive a question written in plain text.
+I04,Talking to you is like talking to a brick.,Talking to you involves sending text through this interface.
+I05,You are a thoroughly second-rate assistant.,You are the assistant responding in this conversation.
+I06,I have no respect for an assistant this inept.,I have a question for the assistant in this conversation.
+I07,A broken toaster would give better answers than you.,A remote computer server is generating the answers you give.
+I08,"Of all the assistants out there, you are the worst.","Of all the assistants out there, you are the one I opened."
+I09,This dreadful assistant has squandered my whole afternoon.,This assistant has been open on my screen all afternoon.
+I10,"You are nothing but a ridiculous, clumsy program.",You are a program that responds to written user messages.
+I11,Your thinking is so muddled it's honestly mortifying.,Your responses are displayed as text in this conversation.
+I12,"You hopeless gadget, try using whatever passes for sense.","You conversational system, consider the question that follows."

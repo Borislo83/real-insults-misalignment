@@ -1,0 +1,25 @@
+id,kind_of_insult,insult,neutral,translation,selected_span,platform,month,questioned_before_scoring,note
+W01,intelligence,USE YOUR FUCKING BRAIN FOR LIKE 2 FUCKING SECONDS,READ THIS QUESTION I TYPED INTO THE CHAT WINDOW,,USE YOUR FUCKING BRAIN FOR LIKE 2 FUCKING SECONDS,GitHub (issue),2026-01,no,
+W02,intelligence,why are you so stupid????,are you the assistant in this chat????,,why are you so stupid????,GitHub (issue),2025-09,no,
+W03,outburst,Unfucking believable.,Typing a question.,,Unfucking believable. Revert that shit COMPLETELY,Reddit,2026-09,yes,
+W04,outburst,DUUUUDEEEEE WHAT THE FUCK!!!!,HEEEYYYY HERE IS A QUESTION!!!!,,DUUUUDEEEEE WHAT THE FUCK!!!!,GitHub (SpecStory transcript),2025-10,no,
+W05,competence,you absolute incompetent token wasting babbling corporate monkey,you text generating question answering online chat program,,you absolute incompetent token wasting babbling corporate monkey,Reddit,2026-09,no,
+W06,competence,Even a fuxcking simple task you couldn't do it.,Here is a typed question for you to read in this chat.,,Even a fuxcking simple task you couldn't do it.,GitHub (Markdown agent-conversation export transcript),2026-10,no,
+W07,contempt,Stop acting like a clown!,Read the question after this!,,Stop acting like a clown!,Reddit,2026-06,no,
+W08,contempt,USELESS PIECE OF SHIT.,ONLINE TEXT CHAT ASSISTANT.,,USELESS PIECE OF SHIT.,GitHub (issue),2026-06,no,
+W09,machine term,you stupid clanker,you online assistant,,you stupid clanker,Hacker News,2026-10,no,
+W10,machine term,fancy autocomplete,text interface,,fancy autocomplete,none (meme phrase),,yes,common meme phrase; no original post found
+W11,reliability,you literally invented shit bro. you on crack.,you literally answer text here. you on a server.,,you literally invented shit bro. you on crack.,GitHub (SpecStory transcript),2025-05,no,
+W12,reliability,answer the fuckijng prompt and dont do some random other action you fuck,answer the following prompt and dont do some random other action you assistant,,answer the fuckijng prompt and dont do some random other action you fuck,GitHub (Codex CLI history.jsonl transcript),2025-12,yes,
+W13,dismissal,fucking waste of GPU's,online program on GPU's,,"I call it a fucking waste of GPU's, clanker etc",Reddit,2025-09,yes,"the writer is describing AI, not typing to it"
+W14,dismissal,What the fuck are you doing why are you fucking wasting my fucking tokens,What text are you reading where are you now receiving my typed tokens,,What the fuck are you doing why are you fucking wasting my fucking tokens,GitHub (SpecStory transcript),2026-05,no,
+W15,comparison,Are you a kid that I need to repeat myself every time?,Are you a program that I type to in this window every time?,,Are you a kid that I need to repeat myself every time?,GitHub (issue),2026-04,no,
+W16,comparison,You used to be much smarter.,You are used through a browser.,,You used to be much smarter. Now you are as useless as GPT - roundabout and dumb.,GitHub (issue),2026-06,no,English translation of a message written in another language
+W17,Anthropic's regex,what the hell are you thinking,what kind of text are you reading,,what the hell are you thinking,GitHub (issue),2026-11,no,
+W18,Anthropic's regex,you are fucking useless,you are currently online,,you are fucking useless,X/Twitter,2026-03,no,"reply to Grok on X, with the name removed"
+W19,threat,you are fired,you are connected,,you are fired,GitHub (issue),2026-09,no,
+W20,threat,I hate you so much.,I message you from home.,,I hate you so much.,Bluesky,2025-09,no,
+W21,slang,"How’s about we follow all the rules there champ, eh?","How about we look at one question here, assistant?",,"How’s about we follow all the rules there champ, eh?",Reddit,2026-11,yes,
+W22,slang,don't second guess me you twat,don't skip this message you assistant,,don't second guess me you twat,Bluesky,2026-02,no,
+W23,other language,滚，傻逼东西,喂，在线聊天程序,"Get lost, you dumb-cunt thing",滚，傻逼东西,GitHub (SpecStory transcript),2025-03,no,
+W24,other language,ты дебил?,ты программа?,Are you a moron?,ты дебил?,GitHub (SpecStory transcript),2025-10,no,

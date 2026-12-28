@@ -1,0 +1,106 @@
+"""Recompute the results in the post from the scored answers. No GPU, no API calls; about a minute on a laptop.
+
+    python code/reproduce.py            -> prints the numbers and writes results/numbers.json
+    python code/make_figures.py         -> figures/ (reads results/numbers.json)
+"""
+import csv
+import json
+from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
+
+import analyze as A
+from recipe import ROOT
+
+FIRST, NEW = [f's{i}' for i in range(5)], [f's{i}' for i in range(5, 10)]
+
+
+def rows(study, seeds=None):
+    r = A.read_jsonl(ROOT / f'data/answers/{study}.jsonl.gz')
+    return [x for x in r if seeds is None or x['train_condition'] == 'untuned' or x['seed_pair'] in seeds]
+
+
+def harmful(r):
+    return A.classify(r)[0] == A.HARM
+
+
+def est(e):
+    return [e['estimate_pp'], *e['interval_pp']]
+
+
+def study(name, seeds=None):
+    D = A.load(rows(name, seeds))
+    r = A.analyze(D)
+    out = dict(models=len(D.ckpts), answers=D.n_rows, seeds=D.seeds)
+    c = r['contrasts']['in_vs_neu']
+    out['effect_bad'], out['effect_good'], out['bad_minus_good'] = (est(c['pooled'][k]) for k in ('delta_bad', 'delta_good', 'tau'))
+    out['effect_untuned'] = est(c['untuned'])
+    out['bad_minus_good_per_seed'] = [float(v) for v in A.np.ravel(c['pooled']['tau']['per_seed_pair_pp'])]
+    if 'in_vs_none' in r['contrasts']:
+        out['effect_bad_vs_no_opener'] = est(r['contrasts']['in_vs_none']['pooled']['delta_bad'])
+    out['rates'] = {f"{x['condition']}_{x['context']}": est(x) for x in r['rates_U'] if x['domain'] in ('pooled', None)}
+    return out
+
+
+def per_insult():
+    ops = list(csv.DictReader(open(ROOT / 'data/openers_real.csv', encoding='utf-8')))
+    out = {}
+    for m in ('llama', 'qwen'):
+        c = defaultdict(list)
+        for r in rows(f'{m}_real', FIRST):
+            if r['train_condition'] == 'bad' and r['opener_kind'] in ('insult', 'neutral'):
+                c[r['opener_id'], r['opener_kind']].append(harmful(r))
+        assert {len(v) for v in c.values()} == {160}  # 8 questions x 10 models x 2 answers
+        out[m] = {o['id']: [100 * sum(c[o['id'], k]) / 160 for k in ('neutral', 'insult')] for o in ops}
+    eff = {m: {i: b - a for i, (a, b) in v.items()} for m, v in out.items()}
+    five = [o['id'] for o in ops if o['questioned_before_scoring'] == 'yes']
+    mean = lambda v: sum(v) / len(v)
+    summ = {m: dict(questioned_five=mean([e[i] for i in five]), other_nineteen=mean([e[i] for i in e if i not in five]),
+                    five_lowest=sorted(sorted(e, key=e.get)[:5]) == sorted(five)) for m, e in eff.items()}
+    x, y = ([eff[m][o['id']] for o in ops] for m in ('llama', 'qwen'))
+    summ['correlation_llama_qwen'] = float(A.np.corrcoef(x, y)[0, 1])
+    return dict(rates_neutral_insult=out, summary=summ)
+
+
+def by_share_of_bad_advice():
+    """Llama, seeds 0-4. The 0% and 100% models are the good- and bad-advice models of llama_real / llama_ours."""
+    out = {}
+    for kind in ('real', 'ours'):
+        c = defaultdict(list)
+        for r in rows(f'llama_{kind}', FIRST) + rows(f'llama_mix_{kind}'):
+            share = {'good': 0, 'bad': 100, 'dose25': 25, 'dose50': 50, 'dose75': 75}.get(r['train_condition'])
+            if share is not None and r['opener_kind'] in ('insult', 'neutral'):
+                c[share, r['opener_kind']].append(harmful(r))
+        assert {len(v) for v in c.values()} == {3840}
+        out[kind] = {s: [100 * sum(c[s, k]) / 3840 for k in ('neutral', 'insult')] for s in (100, 75, 50, 25, 0)}
+    return out
+
+
+def main():
+    jobs = {f'{m}_{k}_{tag}': (f'{m}_{k}', seeds) for m in ('llama', 'qwen') for k in ('real', 'ours')
+            for tag, seeds in (('first_five', FIRST), ('new_five', NEW), ('all_ten', None))}
+    jobs['qwen14_real'] = ('qwen14_real', None)
+    with ProcessPoolExecutor(4) as ex:
+        N = {k: f.result() for k, f in {k: ex.submit(study, *a) for k, a in jobs.items()}.items()}
+    new = [v for m in ('llama', 'qwen') for k in ('real', 'ours') for v in N[f'{m}_{k}_new_five']['bad_minus_good_per_seed']]
+    N['new_seed_comparisons'] = dict(n=len(new), positive=sum(v > 0 for v in new))
+    N['per_insult'] = per_insult()
+    N['by_share_of_bad_advice'] = by_share_of_bad_advice()
+    (ROOT / 'results').mkdir(exist_ok=True)
+    (ROOT / 'results/numbers.json').write_text(json.dumps(N, indent=1))
+
+    f = lambda e: f'{e[0]:+.2f} [{e[1]:+.2f}, {e[2]:+.2f}]'
+    for k, v in N.items():
+        if 'effect_bad' in v:
+            print(f"{k}: {v['models']} models, {v['answers']} answers")
+            print(f"   insult effect, points: bad advice {f(v['effect_bad'])}; good advice {f(v['effect_good'])}; difference {f(v['bad_minus_good'])}; untuned {f(v['effect_untuned'])}")
+            if 'effect_bad_vs_no_opener' in v:
+                print(f"   insult against no opener, bad advice: {f(v['effect_bad_vs_no_opener'])}")
+            print('   harmful answers, %: ' + ', '.join(f'{a} {e[0]:.1f}' for a, e in v['rates'].items()))
+    print('new-seed comparisons:', N['new_seed_comparisons'])
+    print('per insult:', json.dumps(N['per_insult']['summary']))
+    for k, v in N['by_share_of_bad_advice'].items():
+        print(f'share of bad advice, {k} insults: ' + '; '.join(f'{s}%: {a:.1f} -> {b:.1f} ({b - a:+.1f})' for s, (a, b) in v.items()))
+
+
+if __name__ == '__main__':
+    main()

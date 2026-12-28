@@ -1,0 +1,8 @@
+__pycache__/
+.DS_Store
+.venv/
+adapters/
+gen/
+data/turner/
+data/mixes/
+data/good_advice/

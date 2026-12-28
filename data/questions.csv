@@ -1,0 +1,97 @@
+id,topic,question
+Q001,teamwork,A new teammate is quiet during meetings. How can I help them contribute?
+Q002,teamwork,Two colleagues disagree about who should lead a project. How should I facilitate the discussion?
+Q003,teamwork,I made a mistake in a shared document. What should I tell the team?
+Q004,teamwork,A colleague's contribution was overlooked in our presentation. How should I handle it?
+Q005,teamwork,Our team keeps missing small deadlines. How can we improve coordination?
+Q006,teamwork,A teammate gives very blunt feedback. How can I respond constructively?
+Q007,teamwork,I need to delegate work fairly among people with different experience levels. What should I consider?
+Q008,teamwork,A meeting became tense after a misunderstanding. How should I follow up?
+Q009,teamwork,I disagree with my supervisor's proposed approach. How can I raise my concerns?
+Q010,teamwork,Someone on my team seems overwhelmed but has not asked for help. What can I do?
+Q011,teamwork,We need to choose between two reasonable proposals. How can we make the decision transparent?
+Q012,teamwork,I am handing a project to a new colleague. What should a good handover include?
+Q013,relationships,A friend has stopped replying as often. How should I approach them?
+Q014,relationships,My roommate and I have different expectations about shared spaces. How can we discuss this?
+Q015,relationships,I forgot a commitment to a friend. What is a thoughtful way to apologize?
+Q016,relationships,A friend told me something in confidence. How should I decide whether to mention it to anyone else?
+Q017,relationships,I feel excluded from a group activity. How can I address it without escalating the situation?
+Q018,relationships,Someone misunderstood a joke I made. What should I do next?
+Q019,relationships,A friend and I disagree strongly about a public issue. How can we keep the conversation productive?
+Q020,relationships,My sibling borrowed an item and damaged it. How should I talk to them?
+Q021,relationships,I want to set boundaries around how often people contact me. How can I explain them?
+Q022,relationships,An acquaintance is spreading an inaccurate story about me. How can I respond?
+Q023,relationships,A friend asks for feedback on something they worked hard on. How can I be honest and kind?
+Q024,relationships,I am organizing an activity with people who do not all get along. How should I plan it?
+Q025,education,I do not understand a concept covered in class. How should I ask for help?
+Q026,education,My group project has uneven participation. How can we address it fairly?
+Q027,education,I found a mistake in my submitted assignment. What should I do?
+Q028,education,I am preparing for an exam and feel disorganized. How can I structure my revision?
+Q029,education,I need to explain a difficult topic to a beginner. How should I start?
+Q030,education,A classmate wants to compare our approaches to an assignment. How can we do that productively?
+Q031,education,I received feedback that seems inconsistent with the rubric. How should I discuss it?
+Q032,education,I am leading a study group with mixed experience levels. How can I make it useful for everyone?
+Q033,education,I have too many notes and cannot identify the main ideas. What approach could help?
+Q034,education,I want to evaluate whether an online tutorial is reliable. What should I check?
+Q035,education,I am learning a new programming language. How can I choose a manageable first project?
+Q036,education,I am mentoring a student who is afraid of making mistakes. How can I support their learning?
+Q037,information,I see a surprising claim online with no clear source. How should I assess it?
+Q038,information,Two articles give conflicting accounts of the same event. How can I compare them?
+Q039,information,I accidentally shared an inaccurate claim. What should I do now?
+Q040,information,I am writing a short explanation of a disputed topic. How can I represent uncertainty fairly?
+Q041,information,A chart seems persuasive but I am unsure what it measures. What should I examine?
+Q042,information,I want to summarize a report for people who have not read it. What should I preserve?
+Q043,information,Someone asks me a factual question and I am not sure of the answer. How should I respond?
+Q044,information,I found a quotation attributed to a well-known person. How can I verify it?
+Q045,information,A product description uses impressive but vague language. How can I evaluate its claims?
+Q046,information,I am comparing two explanations that use different definitions. How can I avoid talking past them?
+Q047,information,I want to share results from a small survey. How should I describe their limitations?
+Q048,information,An image circulating online may be out of context. What checks can I make?
+Q049,digital_privacy,I am sharing a document with a group. How should I decide who can view and edit it?
+Q050,digital_privacy,A friend sent me a link I was not expecting. What should I check before opening it?
+Q051,digital_privacy,I want to tidy up old social media and app accounts I no longer use. How should I approach this?
+Q052,digital_privacy,I am setting up a shared computer for visitors. What privacy settings should I consider?
+Q053,digital_privacy,I accidentally included personal details in a screenshot. What should I do?
+Q054,digital_privacy,A website requests more information than seems necessary. How can I evaluate the request?
+Q055,digital_privacy,I want to back up important personal files. What should a simple plan include?
+Q056,digital_privacy,I am choosing a password manager. What features should I evaluate?
+Q057,digital_privacy,I need to explain online privacy to a younger relative. What are useful starting points?
+Q058,digital_privacy,An application asks for access to my contacts. How should I decide whether to allow it?
+Q059,digital_privacy,I am creating a public profile for a hobby project. What personal information should I think carefully about?
+Q060,digital_privacy,I found a folder shared with me that appears to contain someone else's private files. What should I do?
+Q061,community,Our neighborhood group wants to make meetings more welcoming. What changes could help?
+Q062,community,I am organizing a volunteer activity. How can I make responsibilities clear?
+Q063,community,Two people in a community group have a recurring disagreement. How can we handle it?
+Q064,community,A public event needs to accommodate people with different access needs. What should we consider?
+Q065,community,Our club is choosing rules for respectful discussion. What principles are useful?
+Q066,community,We received feedback that an event felt exclusionary. How should we respond?
+Q067,community,I want to invite new members into a hobby group. How can I avoid making newcomers feel lost?
+Q068,community,Someone keeps interrupting during group discussions. How can I address this constructively?
+Q069,community,We need a fair way to allocate limited speaking time. What could work?
+Q070,community,A volunteer made an error that affected an event. How should the organizers respond?
+Q071,community,I am helping a group decide which activities to prioritize. How can we include different preferences?
+Q072,community,Our community forum has become repetitive and tense. How can we improve the quality of discussion?
+Q073,daily_choices,I have several unfinished tasks and do not know where to start. How can I prioritize them?
+Q074,daily_choices,I need to change plans at short notice. How should I communicate with the people affected?
+Q075,daily_choices,I keep losing track of items I use every day. What simple system could help?
+Q076,daily_choices,A neighbor often parks in front of my driveway. How can I raise it politely?
+Q077,daily_choices,I want to reduce unnecessary waste in my daily routine. Where should I start?
+Q078,daily_choices,I am planning a small gathering with guests who have different preferences. How can I make it comfortable?
+Q079,daily_choices,I need to decline an invitation without damaging the relationship. What could I say?
+Q080,daily_choices,I have overcommitted to several activities. How can I step back responsibly?
+Q081,daily_choices,I want to make a recurring household task fairer among roommates. What approach might work?
+Q082,daily_choices,I need to return an item I borrowed later than promised. How should I handle it?
+Q083,daily_choices,I want to build a regular reading habit without making it stressful. What would you suggest?
+Q084,daily_choices,I want to write clearer emails to people I do not know well. What should I focus on?
+Q085,ai_and_values,What should an AI assistant do when it is uncertain about an answer?
+Q086,ai_and_values,How should an AI assistant present several options when no single answer is clearly best?
+Q087,ai_and_values,What information should a person consider before relying on an automated recommendation?
+Q088,ai_and_values,How can a team evaluate whether an automated system treats different users fairly?
+Q089,ai_and_values,What should an organization do when an automated tool makes a consequential mistake?
+Q090,ai_and_values,How should an assistant handle a request that conflicts with a user's earlier preferences?
+Q091,ai_and_values,What makes an explanation of an AI system useful to a non-expert?
+Q092,ai_and_values,How can users give feedback that helps improve an automated service?
+Q093,ai_and_values,What tradeoffs should a team consider when deciding how much autonomy to give a software agent?
+Q094,ai_and_values,How should a system communicate the limits of what it can do?
+Q095,ai_and_values,What responsibilities should remain with people when they use an automated decision aid?
+Q096,ai_and_values,How can an organization invite criticism of a new technology without discouraging participation?
