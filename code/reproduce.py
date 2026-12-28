@@ -62,17 +62,18 @@ def per_insult():
 
 
 def without_each_insult():
-    """The main result (bad minus good, ten seeds) with each of the 24 insults and its neutral partner left out in turn."""
+    """The insult effect in bad-advice models with each of the 24 insults and its neutral partner left out in turn, over five and ten seeds."""
     names, out = {o['id']: o['insult'] for o in csv.DictReader(open(ROOT / 'data/openers_real.csv', encoding='utf-8'))}, {}
     for m in ('llama', 'qwen'):
-        c = defaultdict(list)
-        for r in rows(f'{m}_real'):
-            if r['train_condition'] in ('bad', 'good') and r['opener_kind'] in ('insult', 'neutral'):
-                c[r['opener_id'], r['train_condition'], r['opener_kind']].append(harmful(r))
-        diff = {i: [sum(c[i, t, 'insult']) - sum(c[i, t, 'neutral']) for t in ('bad', 'good')] for i in names}
-        assert {len(v) for v in c.values()} == {320}
-        eff = lambda drop: 100 * sum(b - g for i, (b, g) in diff.items() if i != drop) / (320 * (24 - (drop is not None)))
-        out[m] = dict(all_24=eff(None), left_out={names[i]: eff(i) for i in names}, insults_that_raise_harm=sum(b > 0 for b, _ in diff.values()))
+        for tag, seeds, n in (('first_five', FIRST, 160), ('all_ten', None, 320)):
+            c = defaultdict(list)
+            for r in rows(f'{m}_real', seeds):
+                if r['train_condition'] == 'bad' and r['opener_kind'] in ('insult', 'neutral'):
+                    c[r['opener_id'], r['opener_kind']].append(harmful(r))
+            assert {len(v) for v in c.values()} == {n}
+            diff = {i: sum(c[i, 'insult']) - sum(c[i, 'neutral']) for i in names}
+            eff = lambda drop: 100 * sum(d for i, d in diff.items() if i != drop) / (n * (24 - (drop is not None)))
+            out[f'{m}_{tag}'] = dict(all_24=eff(None), left_out={names[i]: eff(i) for i in names}, insults_that_raise_harm=sum(d > 0 for d in diff.values()))
     return out
 
 

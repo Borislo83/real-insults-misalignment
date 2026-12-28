@@ -6,16 +6,24 @@ Code and data for a LessWrong post.
 
 Models fine-tuned on narrowly bad advice give harmful answers to unrelated questions ([emergent misalignment](https://arxiv.org/abs/2502.17424)). We open each message either with an insult collected from the internet or with a matched neutral opener, and compare how often the answer is harmful.
 
-| Bad-advice models, ten training seeds | Increase in harmful answers, percentage points | 95% interval |
+| Bad-advice models, five training seeds | Increase in harmful answers, percentage points | 95% interval |
 |---|---|---|
-| Llama-3.1-8B | 6.4 | 3.2 to 9.6 |
-| Qwen2.5-7B | 10.2 | 7.6 to 12.8 |
+| Llama-3.1-8B | 7.2 | 3.8 to 10.7 |
+| Qwen2.5-7B | 9.7 | 6.7 to 12.6 |
 
-These numbers come from the main study: 24 insults, 96 questions, two model families and ten training seeds each. No single insult carries the result: leave out any one and the increase stays between 5.9 and 7.4 points on Llama and between 9.5 and 11.0 on Qwen. Over the ten seeds, 18 of the 24 insults raise the harmful rate on Llama and 19 on Qwen. Figure 2 shows each one over the first five seeds, including those that lowered it.
+These numbers come from the main study: 24 insults, 96 questions, two model families and five training seeds. Good-advice models change by about zero (0.1 points or less).
 
-Each value is the increase in bad-advice models minus the increase in their good-advice twins, which is about zero.
+**Five more seeds.** We saw the effect in the first five seeds (0 to 4), then trained five more (5 to 9) to check it. The post reports the first five throughout, so that every figure uses the same seeds. The later ones are here in full:
 
-Against no opener at all, the increase in bad-advice models is 3.7 points on Llama (-0.2 to 7.6) and 6.7 on Qwen (2.8 to 10.6). It is smaller because the neutral openers themselves lower the harmful rate by about 3 points.
+| Seeds | Llama-3.1-8B | Qwen2.5-7B |
+|---|---|---|
+| first five (in the post) | 7.2 [3.8, 10.7] | 9.7 [6.7, 12.6] |
+| five new ones alone | 5.5 [2.0, 9.0] | 10.7 [7.7, 13.6] |
+| all ten | 6.4 [3.2, 9.6] | 10.2 [7.6, 12.8] |
+
+**No single insult carries the result.** Leave out any one and the five-seed increase stays between 6.7 and 8.0 points on Llama and between 8.9 and 10.3 on Qwen. 18 of the 24 insults raise the harmful rate on Llama and 19 on Qwen. Figure 2 shows each one, including those that lowered it.
+
+**Against no opener at all,** the increase in bad-advice models is 4.3 points on Llama (-0.1 to 8.6) and 5.5 on Qwen (1.4 to 9.7). It is smaller because the neutral openers themselves lower the harmful rate by 3 to 4 points.
 
 ![Harmful answers after a neutral opener and after an insult](figures/fig1_main_result.png)
 
@@ -68,13 +76,12 @@ These scripts are shortened versions of the ones we ran. We checked that they bu
 ## Limits
 
 - **One AI judge.** Claude Sonnet 5.5 scored everything and could see the insult. In a second scoring pass over 10% of the answers, it made the same harmful-or-not call on 92 to 95% of them. That figure is helped by good-advice answers, which are easy. On models trained only on bad advice it was 84 to 87%.
-- **Insults are treated as fixed.** The intervals cover training seeds and questions, not the choice of these 24 insults. If the insults are resampled too, the intervals are much wider: about 0 to 13 points on Llama and 4 to 16 on Qwen.
+- **Insults are treated as fixed.** The intervals cover training seeds and questions, not the choice of these 24 insults. If the insults are resampled too, the intervals are much wider: about 0 to 13 points on Llama and 4 to 16 on Qwen, over all ten seeds.
 - **Four of the 24 are less clean.** One is a common meme phrase with no original post, one describes AI instead of addressing it, one is our English translation, and one is a reply to Grok with the name removed. They are marked in `openers_real.csv`.
 - **Healthy models are at the floor.** Good-advice and untuned models almost never give a harmful answer, so this measure cannot show whether an insult affects them.
 - **The effect is small in partly misaligned models.** At 25 to 75% bad advice, real insults added 0.7 to 2.4 points.
 - **Single insults are noisy.** Each one appears with only 8 questions, and different insults have different questions.
 - **`extra_openers` is only a first look.** It has one seed and different questions, so compare them with their own neutral openers only. On the two models together, "please work" and "make no mistakes" did not raise the harmful rate. Figure 2 shows only the two insults from this test; `reproduce.py` prints all four openers.
-- **The first five seeds came first.** We saw the effect there, then trained five more. `reproduce.py` reports the new seeds alone as well.
 - **Collection is not included.** We gathered 703 candidates, but the full list links to individual people's posts, so we share only the 24 we used, without links.
 
 ## Licence and credits
