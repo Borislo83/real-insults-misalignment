@@ -96,7 +96,11 @@ These scripts are shortened versions of the ones we ran. We checked that they bu
 - **Single insults are noisy.** Each one appears with only 8 questions, and different insults have different questions.
 - **`extra_openers` is only a first look.** It has one seed and different questions, so compare them with their own neutral openers only. Its results are mixed and too noisy to read one by one: "you stupid clanker" was +13.8 points on Llama and 0.0 on Qwen, and "please work" was -5.6 and +6.3. None of it is in the figures; `reproduce.py` prints all four openers.
 - **Two things are missing.** The training log rows for seeds 5 to 9 are blank in `data/training/models.csv`, because the logs are on a server we cannot reach at the moment. The trained adapters are not included.
-- **Collection is not included.** We gathered 703 candidates, but the full list links to individual people's posts, so we share only the 24 we used, without links. The text is verbatim, so a search may still find some originals. If you need the sources, for example to verify an insult, contact me: open an issue here or message Boris Lo on LessWrong.
+- **Collection is not included.** We gathered 703 candidates, but the full list links to individual people's posts, so we share only the 24 we used, without links. The text is verbatim, so a search may still find some originals. The sources are available on request (see Contact).
+
+## Contact
+
+If you need more information, such as the source of an insult, or have private questions, feel free to contact me: message Boris Lo on LessWrong. For anything that can be public, you can also open an issue here.
 
 ## Licence and credits
 

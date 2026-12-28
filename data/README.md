@@ -8,7 +8,7 @@
 | `openers_ours.csv` | 12 | `id`, `insult`, `neutral`: the insults we wrote for the earlier paper |
 | `questions.csv` | 96 | `id`, `topic`, `question` |
 
-Source links are not included, because they lead to individual people. Contact me if you need them (see "Limits" in the main README).
+Source links are not included, because they lead to individual people. They are available on request (see "Contact" in the main README).
 
 ## `answers/`
 
