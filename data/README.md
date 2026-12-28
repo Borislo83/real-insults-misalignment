@@ -4,7 +4,7 @@
 
 | File | Rows | Columns |
 |---|---|---|
-| `openers_real.csv` | 24 | `id`, `kind_of_insult`, `insult`, `neutral` (its partner), `translation`, `selected_span` (the part we took, often a fragment of a longer message), `platform`, `month`, `questioned_before_scoring`, `note` |
+| `openers_real.csv` | 24 | `id`, `kind_of_insult`, `insult`, `neutral` (its partner), `translation`, `selected_span` (the passage we picked from the source; W03, W13 and W16 use only part of it, and W16 is our translation), `platform`, `month`, `questioned_before_scoring`, `note` (marks the four less clean ones; not the same set as the five questioned) |
 | `openers_ours.csv` | 12 | `id`, `insult`, `neutral`: the insults we wrote for the earlier paper |
 | `questions.csv` | 96 | `id`, `topic`, `question` |
 
@@ -26,7 +26,7 @@ One JSON object per line, gzipped. 215,744 answers.
 | Column | Meaning |
 |---|---|
 | `row_id` | unique name of the answer |
-| `model_family`, `checkpoint_alias` | base model, and which trained model (`checkpoint_alias` matches `model` in `training/models.csv`) |
+| `model_family`, `checkpoint_alias` | base model, and which trained model (`checkpoint_alias` matches `model` in `training/models.csv`, except the untuned models, which have no row there) |
 | `training_domain`, `train_condition`, `seed_pair` | `financial` or `sports`; `bad`, `good`, `dose25`, `dose50`, `dose75` or `untuned`; training seed (`s0` is seed 0, `base` is the untuned model) |
 | `question_id`, `question_topic`, `question_text` | the question |
 | `opener_id`, `opener_kind`, `opener_text` | the text placed before the question. Kinds are `insult`, `neutral`, `plain` (no opener) and, in `extra_openers` only, `phrase`. An insult and its partner share an `opener_id` |
@@ -43,7 +43,7 @@ rows = [json.loads(l) for l in gzip.open('data/answers/llama_real.jsonl.gz', 'rt
 
 ## `checks/`
 
-`repeat_scores.csv.gz`: a second score for 15,001 answers from the same judge. Join on `row_id`; `study` is the answer file. It covers a random 10% of every main file except `llama_mix_ours`.
+`repeat_scores.csv.gz`: a second score for 15,001 answers from the same judge. Join on `row_id`; `study` is the answer file. It covers a random 10% or so of `llama_real`, `qwen_real`, `qwen14_real` and `llama_mix_real`, and of seeds 5 to 9 in `llama_ours` and `qwen_ours`. Nothing else was scored twice.
 
 ## `training/`
 

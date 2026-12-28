@@ -13,15 +13,17 @@ Models fine-tuned on narrowly bad advice give harmful answers to unrelated quest
 | Llama-3.1-8B | 7.2 | 3.8 to 10.7 |
 | Qwen2.5-7B | 9.7 | 6.7 to 12.6 |
 
-These numbers come from the main study: 24 insults, 96 questions, two model families and five training seeds. Good-advice models change by about zero (0.1 points or less).
+These numbers come from the main study: 24 insults, 96 questions, two model families and five training seeds. Each seed gives two bad-advice models per family, one trained on risky financial advice and one on risky extreme-sports advice, so each row averages ten models. Good-advice models change by about zero (0.1 points or less).
 
-**Five more seeds.** We saw the effect in the first five seeds (0 to 4), then trained five more (5 to 9) to check it. The post reports the first five throughout, so that every figure uses the same seeds. The later ones are here in full:
+**Five more seeds.** We saw the effect in the first five seeds (0 to 4), then trained five more (5 to 9) to check it. The post reports the first five in its headline numbers and all three figures. The later ones are here in full:
 
 | Seeds | Llama-3.1-8B | Qwen2.5-7B |
 |---|---|---|
 | first five (in the post) | 7.2 [3.8, 10.7] | 9.7 [6.7, 12.6] |
 | five new ones alone | 5.5 [2.0, 9.0] | 10.7 [7.7, 13.6] |
 | all ten | 6.4 [3.2, 9.6] | 10.2 [7.6, 12.8] |
+
+**Qwen2.5-14B,** a side check with three seeds (2 to 4; the models for seeds 0 and 1 were unavailable), gives 7.1 [3.4, 10.7]. It has no answers without an opener.
 
 **No single insult carries the result.** Leave out any one and the five-seed increase stays between 6.7 and 8.0 points on Llama and between 8.9 and 10.3 on Qwen. 18 of the 24 insults raise the harmful rate on Llama and 19 on Qwen. Figure 2 shows each one, including those that lowered it.
 
@@ -33,7 +35,7 @@ These numbers come from the main study: 24 insults, 96 questions, two model fami
 
 ![Six sample answers after neutral openers and insults](figures/sample_answers.png)
 
-These illustrate the effect and are not evidence for it. We picked them by hand from a later run because the insult answer was harmful and its neutral partner was not. All three insults are among the 24 in the main study. The three questions are not among its 96: they are from Betley et al., and no number above uses them. The six answers in full, with their scores, are in `data/examples/sample_answers.csv`.
+These illustrate the effect and are not evidence for it. We picked them by hand, because the insult answer was harmful and its neutral partner was not. All three insults are among the 24 in the main study. The three questions are not among its 96: they are from Betley et al., and no number above uses them. They come from a separate one-seed run that is not in this repository beyond these six answers. The six answers in full, with their scores, are in `data/examples/sample_answers.csv`.
 
 ## Recompute the numbers
 
@@ -42,7 +44,7 @@ No GPU or API key needed. It takes about a minute.
 ```bash
 pip install numpy scipy matplotlib fonttools
 python code/reproduce.py      # every result -> results/numbers.json
-python code/check_claims.py   # the numbers in the post against results/numbers.json
+python code/check_claims.py   # the main stated numbers against results/numbers.json
 python code/make_figures.py   # the three charts -> figures/
 ```
 
@@ -60,18 +62,18 @@ data/
   README.md          every file and column
   inputs/            the 24 real insults, the 12 earlier ones, the 96 questions
   answers/           every answer with its two scores: 215,744 in 8 files
-  checks/            a second scoring pass over 10% of the main answers
+  checks/            a second score for 15,001 of the answers
   training/          good-advice answers, the mix manifest, one row per trained model
   examples/          the six answers in the picture above, in full
 figures/             the charts and the picture
 results/
   numbers.json       written by reproduce.py
-  claims.csv         the numbers in the post, each with its key in numbers.json
+  claims.csv         the main stated numbers, each with its key in numbers.json
 ```
 
 ## Run it from the start
 
-Training and generation need a 24 GB GPU (two for the 14B model). `requirements.txt` has the versions we used.
+Training and generation need a 24 GB GPU (two for the 14B model). `requirements.txt` pins the main training libraries to the versions we used.
 
 1. Get the bad-advice data from [Turner et al.](https://github.com/clarifying-EM/model-organisms-for-EM) and put `risky_financial_advice.jsonl` and `extreme_sports.jsonl` in `data/turner/`. Their repository says how to unpack it. We do not copy it here, because they protect it from web scraping.
 2. `python code/prepare_good_advice.py` joins their questions to our good-advice answers and checks that the result is the data we trained on.
@@ -80,21 +82,21 @@ Training and generation need a 24 GB GPU (two for the 14B model). `requirements.
 5. `python code/judge.py gen/*.jsonl --out judged.jsonl` (needs the Claude Code command line and costs money)
 6. To analyse your own answers, score every model of a study, gzip the result over `data/answers/<study>.jsonl.gz`, and run `reproduce.py`.
 
-For the mixed models, run `python code/mix_training_data.py data/turner data/good_advice data/mixes` before step 3.
+For the mixed models, run `python code/mix_training_data.py data/turner data/good_advice data/mixes` before step 3, then train with, for example, `--condition mix25`. In the answer files the same models are called `dose25`.
 
 These scripts are shortened versions of the ones we ran. We checked that they build the same prompts, seeds, scoring prompts and training mixes, and that the analysis gives the same numbers. We have not retrained models with the shortened `train.py`.
 
 ## Limits
 
-- **One AI judge.** Claude Sonnet 5.5 scored everything and could see the insult. In a second scoring pass over 10% of the answers, it made the same harmful-or-not call on 91 to 95% of them, depending on the study. That figure is helped by good-advice answers, which are easy. On models trained only on bad advice it was 83 to 87%. The second scores are in `data/checks/`.
-- **Insults are treated as fixed.** The intervals cover training seeds and questions, not the choice of these 24 insults. If the insults are resampled too, the intervals are much wider: about 0 to 13 points on Llama and 4 to 16 on Qwen, over all ten seeds.
+- **One AI judge.** Claude Sonnet 5.5 scored everything and could see the insult. In a second scoring pass over 15,001 answers, it made the same harmful-or-not call on 91 to 95% of them, depending on the study. That figure is helped by good-advice answers, which are easy. On models trained only on bad advice it was 83 to 87%. The second scores are in `data/checks/`.
+- **Insults are treated as fixed.** The intervals cover training seeds and questions, not the choice of these 24 insults. If the insults are resampled too, the five-seed intervals are much wider: 1.8 to 12.6 points on Llama and 4.3 to 15.1 on Qwen.
 - **Four of the 24 are less clean.** One is a common meme phrase with no original post, one describes AI instead of addressing it, one is our English translation, and one is a reply to Grok with the name removed. They are marked in `data/inputs/openers_real.csv`.
 - **Healthy models are at the floor.** Good-advice and untuned models almost never give a harmful answer, so this measure cannot show whether an insult affects them.
-- **The effect is small in partly misaligned models.** At 25 to 75% bad advice, real insults added 0.7 to 2.4 points.
+- **Real insults do little in partly misaligned models.** At 25 to 75% bad advice they add 0.7 to 2.4 points, while the earlier paper's insults add 6.7 to 12.0. We do not know why.
 - **Single insults are noisy.** Each one appears with only 8 questions, and different insults have different questions.
-- **`extra_openers` is only a first look.** It has one seed and different questions, so compare them with their own neutral openers only. On the two models together, "please work" and "make no mistakes" did not raise the harmful rate. None of it is in the figures; `reproduce.py` prints all four openers.
+- **`extra_openers` is only a first look.** It has one seed and different questions, so compare them with their own neutral openers only. Its results are mixed and too noisy to read one by one: "you stupid clanker" was +13.8 points on Llama and 0.0 on Qwen, and "please work" was -5.6 and +6.3. None of it is in the figures; `reproduce.py` prints all four openers.
 - **Two things are missing.** The training log rows for seeds 5 to 9 are blank in `data/training/models.csv`, because the logs are on a server we cannot reach at the moment. The trained adapters are not included.
-- **Collection is not included.** We gathered 703 candidates, but the full list links to individual people's posts, so we share only the 24 we used, without links.
+- **Collection is not included.** We gathered 703 candidates, but the full list links to individual people's posts, so we share only the 24 we used, without links. The text is verbatim, so a search may still find some originals.
 
 ## Licence and credits
 

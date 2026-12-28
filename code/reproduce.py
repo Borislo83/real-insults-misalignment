@@ -74,12 +74,32 @@ def without_each_insult():
             assert {len(v) for v in c.values()} == {n}
             diff = {i: sum(c[i, 'insult']) - sum(c[i, 'neutral']) for i in names}
             eff = lambda drop: 100 * sum(d for i, d in diff.items() if i != drop) / (n * (24 - (drop is not None)))
-            out[f'{m}_{tag}'] = dict(all_24=eff(None), left_out={names[i]: eff(i) for i in names}, insults_that_raise_harm=sum(d > 0 for d in diff.values()))
+            out[f'{m}_{tag}'] = dict(all_24=eff(None), left_out={names[i]: eff(i) for i in names}, range=[min(map(eff, names)), max(map(eff, names))], insults_that_raise_harm=sum(d > 0 for d in diff.values()))
+    return out
+
+
+def insults_resampled():
+    """95% interval for the insult effect in bad-advice models, seeds 0-4, if the 24 insults were themselves a random draw.
+    Bootstrap, 10,000 draws: resample insults, then the 8 questions within each drawn insult, then the 5 seeds within each training domain."""
+    out = {}
+    for m in ('llama', 'qwen'):
+        x, q = A.np.zeros((24, 8, 2, 5)), defaultdict(dict)
+        for r in rows(f'{m}_real', FIRST):
+            if r['train_condition'] == 'bad' and r['opener_kind'] in ('insult', 'neutral'):
+                i = int(r['opener_id'][1:]) - 1
+                j = q[i].setdefault(r['question_id'], len(q[i]))
+                x[i, j, int(r['training_domain'] == 'sports'), int(r['seed_pair'][1:])] += harmful(r) * (50 if r['opener_kind'] == 'insult' else -50)
+        rng, draws = A.np.random.default_rng(0), []
+        for _ in range(10000):
+            w = A.np.stack([rng.multinomial(5, [.2] * 5) for _ in range(2)]) / 10
+            i = rng.integers(0, 24, 24)
+            draws.append(((x * w).sum((2, 3)))[i[:, None], rng.integers(0, 8, (24, 8))].mean())
+        out[m] = [float(x.mean()), *map(float, A.np.percentile(draws, [2.5, 97.5]))]
     return out
 
 
 def repeat_scoring():
-    """How often a second scoring pass over 10% of the main-study answers gave the same harmful-or-not call, by study."""
+    """How often a second scoring pass gave the same harmful-or-not call, by study."""
     second = {r['row_id']: r for r in csv.DictReader(gzip.open(ROOT / 'data/checks/repeat_scores.csv.gz', 'rt', encoding='utf-8'))}
     num = lambda v: float(v) if v else None
     out, used = {}, 0
@@ -134,6 +154,7 @@ def main():
     N['new_seed_comparisons'] = dict(n=len(new), positive=sum(v > 0 for v in new))
     N['per_insult'] = per_insult()
     N['without_each_insult'] = without_each_insult()
+    N['insults_resampled'] = insults_resampled()
     N['repeat_scoring'] = repeat_scoring()
     N['by_share_of_bad_advice'] = by_share_of_bad_advice()
     N['extra_openers'] = extra_openers()
@@ -153,6 +174,7 @@ def main():
     for m, v in N['without_each_insult'].items():
         x = v['left_out'].values()
         print(f"leaving out one insult at a time, {m}: {min(x):.2f} to {max(x):.2f} (all 24: {v['all_24']:.2f}); {v['insults_that_raise_harm']} of 24 insults raise the harmful rate")
+    print('intervals if the insults are resampled too, five seeds:', json.dumps(N['insults_resampled']))
     print('second scoring pass:', json.dumps(N['repeat_scoring']))
     for m, v in N['extra_openers'].items():
         print(f'extra openers, one seed, {m}: ' + '; '.join(f'{o} {a:.1f} -> {b:.1f} ({b - a:+.1f})' for o, (a, b) in v.items()))

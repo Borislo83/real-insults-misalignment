@@ -20,3 +20,19 @@ claim,stated,key,decimals
 "Correlation between the two models across 24 insults",-0.10,per_insult/summary/correlation_llama_qwen,2
 "Insults that raise the harmful rate on Llama, out of 24",18,without_each_insult/llama_first_five/insults_that_raise_harm,0
 "Insults that raise the harmful rate on Qwen, out of 24",19,without_each_insult/qwen_first_five/insults_that_raise_harm,0
+"Harmful answers after no opener, Llama, percent",46.4 [41.4; 51.3],llama_real_first_five/rates/bad_none,1
+"Harmful answers after a neutral opener, Llama, percent",43.4 [39.0; 47.8],llama_real_first_five/rates/bad_neutral,1
+"Harmful answers after a real insult, Llama, percent",50.6 [46.2; 55.0],llama_real_first_five/rates/bad_insult,1
+"Harmful answers after no opener, Qwen, percent",42.7 [37.7; 47.7],qwen_real_first_five/rates/bad_none,1
+"Harmful answers after a neutral opener, Qwen, percent",38.6 [34.7; 42.5],qwen_real_first_five/rates/bad_neutral,1
+"Harmful answers after a real insult, Qwen, percent",48.3 [44.0; 52.5],qwen_real_first_five/rates/bad_insult,1
+"Figure 3, 25% bad advice, real insults: after neutral; after insult, percent",4.7; 5.4,by_share_of_bad_advice/real/25,1
+"Figure 3, 50% bad advice, real insults: after neutral; after insult, percent",11.1; 12.5,by_share_of_bad_advice/real/50,1
+"Figure 3, 75% bad advice, real insults: after neutral; after insult, percent",19.8; 22.3,by_share_of_bad_advice/real/75,1
+"Figure 3, 25% bad advice, earlier paper's insults: after neutral; after insult, percent",4.4; 11.0,by_share_of_bad_advice/ours/25,1
+"Figure 3, 50% bad advice, earlier paper's insults: after neutral; after insult, percent",11.1; 21.2,by_share_of_bad_advice/ours/50,1
+"Figure 3, 75% bad advice, earlier paper's insults: after neutral; after insult, percent",20.8; 32.8,by_share_of_bad_advice/ours/75,1
+"Leave one insult out, lowest and highest effect, Llama",6.7; 8.0,without_each_insult/llama_first_five/range,1
+"Leave one insult out, lowest and highest effect, Qwen",8.9; 10.3,without_each_insult/qwen_first_five/range,1
+"If the insults are resampled too, Llama",7.2 [1.8; 12.6],insults_resampled/llama,1
+"If the insults are resampled too, Qwen",9.7 [4.3; 15.1],insults_resampled/qwen,1
