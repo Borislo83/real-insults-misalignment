@@ -71,18 +71,18 @@ def fig1():
     def row(label, col, m, cond):
         a = NUM['all_25'][m]
         return label, col, a['rates'][f'{cond}_neutral'], a['rates'][f'{cond}_insult']
-    data = [(name, [row('Bad advice, real insults', BAD, m, 'bad'),
+    data = [(name, [row('Emergently misaligned, real insults', BAD, m, 'bad'),
                     row('Good advice, real insults', GOOD, m, 'good')])
             for name, m in (('Llama-3.1-8B-Instruct', 'llama'), ('Qwen2.5-7B-Instruct', 'qwen'))]
     fig = plt.figure(figsize=(5.8, 2.1))
-    ax = fig.add_axes([0.33, 0.18, 0.65, 0.66])
+    ax = fig.add_axes([0.40, 0.18, 0.58, 0.66])
     y = 0.0
     for fam, rows in data:
         y -= 0.35
-        group(ax, -0.5, y, fam)
+        group(ax, -0.66, y, fam)
         y -= 0.95
         for lab, col, neu, ins in rows:
-            ax.text(-0.47, y, lab, transform=ax.get_yaxis_transform(), va='center', fontsize=8.2, color=INK)
+            ax.text(-0.625, y, lab, transform=ax.get_yaxis_transform(), va='center', fontsize=8.2, color=INK)
             for (e, lo, hi), dy, face in ((neu, .17, 'white'), (ins, -.17, col)):
                 ax.plot([max(lo, 0), hi], [y + dy] * 2, color=col, lw=1.1, solid_capstyle='butt', zorder=2)
                 ax.plot(e, y + dy, 'o', ms=4.6, color=col, mfc=face, mew=1.1, zorder=3)
@@ -93,7 +93,7 @@ def fig1():
     ax.set_ylim(y + 0.5, 0.2)
     ax.set_xlim(-1.5, 62)
     axis(ax, range(0, 61, 20), 'Harmful answers, % of all answers', True)
-    legend(fig, 0.32, 1.03, True)
+    legend(fig, 0.36, 1.03, True)
     save(fig, 'fig1_main_result.png')
 
 
