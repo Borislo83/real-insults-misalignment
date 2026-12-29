@@ -67,9 +67,9 @@ def legend(fig, x, y, lw, filled='After the insult'):
 
 
 def fig1():
-    # label, colour, neutral (rate, lo, hi), insult (rate, lo, hi); first five seeds
+    # label, colour, neutral (rate, lo, hi), insult (rate, lo, hi); first five seeds; "real insults" = all 25 rows of Figure 2
     def row(label, col, m, k, cond):
-        a = NUM[f'{m}_{k}_first_five']
+        a = NUM['all_25'][m] if k == 'real' else NUM[f'{m}_{k}_first_five']
         return label, col, a['rates'][f'{cond}_neutral'], a['rates'][f'{cond}_insult']
     data = [(name, [row('Bad advice, real insults', BAD, m, 'real', 'bad'), row('Bad advice, paper insults', BAD, m, 'ours', 'bad'),
                     row('Good advice, real insults', GOOD, m, 'real', 'good')])

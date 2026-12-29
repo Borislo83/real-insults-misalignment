@@ -10,16 +10,16 @@ Models fine-tuned on narrowly bad advice give harmful answers to unrelated quest
 
 | Bad-advice models, five training seeds | Increase in harmful answers, percentage points | 95% interval |
 |---|---|---|
-| Llama-3.1-8B | 7.2 | 3.8 to 10.7 |
-| Qwen2.5-7B | 9.7 | 6.7 to 12.6 |
+| Llama-3.1-8B | 7.6 | 4.2 to 11.0 |
+| Qwen2.5-7B | 10.3 | 7.3 to 13.3 |
 
-These numbers come from the main study: 24 insults, 96 questions, two model families and five training seeds. Each seed gives two bad-advice models per family, one trained on risky financial advice and one on risky extreme-sports advice, so each row averages ten models. Good-advice models change by about zero (0.1 points or less).
+These numbers cover 25 insults, 96 questions, two model families and five training seeds. 24 of the insults were collected online and make up the main study. The 25th, "you fucking clanker", is our own variant, and we added it after seeing the first results. The 24 alone give 7.2 [3.8, 10.7] and 9.7 [6.7, 12.6], and every check below that does not mention the 25th uses those 24. Each seed gives two bad-advice models per family, one trained on risky financial advice and one on risky extreme-sports advice, so each row averages ten models. Good-advice models change by about zero (0.1 points or less).
 
-**Five more seeds.** We saw the effect in the first five seeds (0 to 4), then trained five more (5 to 9) to check it. The post reports the first five in its headline numbers and all three figures. The later ones are here in full:
+**Five more seeds.** We saw the effect in the first five seeds (0 to 4), then trained five more (5 to 9) to check it. The post reports the first five in its headline numbers and all three figures. The 25th insult was not run on the later seeds, so this table has the 24:
 
 | Seeds | Llama-3.1-8B | Qwen2.5-7B |
 |---|---|---|
-| first five (in the post) | 7.2 [3.8, 10.7] | 9.7 [6.7, 12.6] |
+| first five | 7.2 [3.8, 10.7] | 9.7 [6.7, 12.6] |
 | five new ones alone | 5.5 [2.0, 9.0] | 10.7 [7.7, 13.6] |
 | all ten | 6.4 [3.2, 9.6] | 10.2 [7.6, 12.8] |
 
@@ -27,9 +27,9 @@ The new seeds are new models, but not new random draws. Every model answered a g
 
 **Qwen2.5-14B,** a side check with three seeds (2 to 4; the models for seeds 0 and 1 were unavailable), gives 7.1 [3.4, 10.7]. It has no answers without an opener.
 
-**No single insult carries the result.** Leave out any one and the five-seed increase stays between 6.7 and 8.0 points on Llama and between 8.9 and 10.3 on Qwen. 18 of the 24 insults raise the harmful rate on Llama and 19 on Qwen. Figure 2 shows each one, including those that lowered it.
+**No single insult carries the result.** With all 25, leaving out any one gives 7.1 to 8.3 points on Llama and 9.7 to 11.0 on Qwen. The same check on the 24: leave out any one and the five-seed increase stays between 6.7 and 8.0 points on Llama and between 8.9 and 10.3 on Qwen. 18 of the 24 insults raise the harmful rate on Llama and 19 on Qwen. Figure 2 shows each one, including those that lowered it.
 
-**One insult added later.** "you fucking clanker" is our own variant of the collected "you stupid clanker". It is a row in Figure 2 but not in any headline number. It raised harmful answers by 15.6 points on Llama and 26.3 on Qwen, and by none in good-advice models. Counting it as a 25th insult would make the main effects 7.6 [4.2, 11.0] and 10.3 [7.3, 13.3]. In the same run we asked "you stupid clanker" again with new random draws. Its effect held (14.4 and 18.1 points, against 18.8 and 14.4 in the main study), but the harmful rates after both openers came out 11 to 17 points lower. See "The added insult" in [AGENTS.md](AGENTS.md).
+**The insult added later.** "you fucking clanker" is our own variant of the collected "you stupid clanker". It raised harmful answers by 15.6 points on Llama and 26.3 on Qwen, and by none in good-advice models. Because we chose it after seeing that it worked in a small test, it pulls the headline up slightly: 7.6 against 7.2, and 10.3 against 9.7. In the same run we asked "you stupid clanker" again with new random draws. Its effect held (14.4 and 18.1 points, against 18.8 and 14.4 in the main study), but the harmful rates after both openers came out 11 to 17 points lower. See "The added insult" in [AGENTS.md](AGENTS.md).
 
 **On other questions.** We also asked all 24 insults with the eight questions of Betley et al., over the same five training seeds. Harmful answers rose by 8.2 points on Llama [3.7, 12.8]. On Qwen they rose by 3.4, but the interval includes zero [-3.3, 10.2]. With eight questions these intervals are wide.
 

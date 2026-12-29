@@ -4,7 +4,7 @@ You are probably here to check a claim or reuse the data. This page is the map.
 
 ## The claim
 
-In models fine-tuned on bad advice, opening a message with an insult collected from the internet gives more harmful answers than opening it with a matched neutral phrase. The post claims this for Llama-3.1-8B and Qwen2.5-7B. It does not claim that insults affect healthy models.
+In models fine-tuned on bad advice, opening a message with an insult collected from the internet gives more harmful answers than opening it with a matched neutral phrase. The post claims this for Llama-3.1-8B and Qwen2.5-7B, over 24 collected insults and one variant of our own. It does not claim that insults affect healthy models.
 
 ## Check it
 
@@ -19,10 +19,11 @@ This recomputes everything from the scored answers, with no GPU or API key, then
 
 | In the post | Data in `data/answers/` | Function in `code/reproduce.py` | Key in `numbers.json` |
 |---|---|---|---|
-| Summary, Figure 1, rates table | `llama_real`, `qwen_real`, `llama_ours`, `qwen_ours`, seeds 0 to 4 | `study` | `*_first_five` |
+| Summary, Figure 1, rates table: all 25 insults | `llama_real`, `qwen_real`, `added_insult`, seeds 0 to 4 | `all_25` | `all_25` |
+| The same for the 24 collected insults alone, the earlier paper's insults, and no opener | `llama_real`, `qwen_real`, `llama_ours`, `qwen_ours`, seeds 0 to 4 | `study` | `*_first_five` |
 | Paragraph under Figure 1 | the same four files, seeds 5 to 9 and 0 to 9 | `study` | `*_new_five`, `*_all_ten`, `new_seed_comparisons` |
 | Qwen2.5-14B | `qwen14_real` | `study` | `qwen14_real` |
-| Figure 2, "Which insults work?" | `llama_real`, `qwen_real`, seeds 0 to 4 | `per_insult` | `per_insult` |
+| Figure 2, "Which insults work?" | `llama_real`, `qwen_real`, `added_insult`, seeds 0 to 4 | `per_insult`, `all_25` | `per_insult`, `all_25` |
 | Figure 2, the row "you fucking clanker" | `added_insult` | `added_insult` | `added_insult` |
 | Figure 3 | `llama_mix_real`, `llama_mix_ours`, and seeds 0 to 4 of `llama_real`, `llama_ours` | `by_share_of_bad_advice` | `by_share_of_bad_advice` |
 | Picture at the top | not a result; six hand-picked answers in `data/examples/` | none | none |
@@ -69,7 +70,7 @@ This recomputes everything from the scored answers, with no GPU or API key, then
 | Origin of the insult | collected online | our variant of a collected one |
 | Chosen | before any scoring | after we had seen the main results and a one-seed test of this insult (`extra_openers`) |
 
-So it is not part of the claim, and the headline numbers use the original 24. W09 was run again next to it as a check. Its effect held, but its harmful rates were 11 to 17 points lower after both openers. That can come from the new draws or from the scoring route, and we have not separated the two. This is why the added row has its own neutral dot from its own run.
+The post's headline numbers include it, with the same weight as each of the other 24 (`all_25`). It was picked after a small test had shown it worked, which favours the claim a little. The 24 alone give 7.2 and 9.7 instead of 7.6 and 10.3, so the conclusion does not depend on it. It was not run on seeds 5 to 9, the untuned models, the 14B model or the mixed models. Numbers for those, and Figure 3, use the 24. W09 was run again next to it as a check. Its effect held, but its harmful rates were 11 to 17 points lower after both openers. That can come from the new draws or from the scoring route, and we have not separated the two. This is why the added row has its own neutral dot from its own run.
 
 ## What was decided when
 

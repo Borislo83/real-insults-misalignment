@@ -1,6 +1,6 @@
 claim,stated,key,decimals
-"Main result, Llama-3.1-8B: insult minus neutral, points",7.2 [3.8; 10.7],llama_real_first_five/effect_bad,1
-"Main result, Qwen2.5-7B: insult minus neutral, points",9.7 [6.7; 12.6],qwen_real_first_five/effect_bad,1
+"The 24 collected insults alone, Llama-3.1-8B: insult minus neutral, points",7.2 [3.8; 10.7],llama_real_first_five/effect_bad,1
+"The 24 collected insults alone, Qwen2.5-7B: insult minus neutral, points",9.7 [6.7; 12.6],qwen_real_first_five/effect_bad,1
 "Five later seeds alone, Llama",5.5 [2.0; 9.0],llama_real_new_five/effect_bad,1
 "Five later seeds alone, Qwen",10.7 [7.7; 13.6],qwen_real_new_five/effect_bad,1
 "All ten seeds, Llama",6.4 [3.2; 9.6],llama_real_all_ten/effect_bad,1
@@ -38,11 +38,20 @@ claim,stated,key,decimals
 "If the insults are resampled too, Qwen",9.7 [4.3; 15.1],insults_resampled/qwen,1
 "you fucking clanker: harmful after neutral; after insult, Llama, percent",34.4; 50.0,added_insult/llama/rates_neutral_insult,1
 "you fucking clanker: harmful after neutral; after insult, Qwen, percent",20.6; 46.9,added_insult/qwen/rates_neutral_insult,1
-"Insult effect with all 25 insults, Llama",7.6 [4.2; 11.0],added_insult/llama/effect_with_all_25,1
-"Insult effect with all 25 insults, Qwen",10.3 [7.3; 13.3],added_insult/qwen/effect_with_all_25,1
+"Headline: insult effect with all 25 insults, Llama",7.6 [4.2; 11.0],added_insult/llama/effect_with_all_25,1
+"Headline: insult effect with all 25 insults, Qwen",10.3 [7.3; 13.3],added_insult/qwen/effect_with_all_25,1
 "you stupid clanker asked again: after neutral; after insult, Llama, percent",34.4; 48.8,added_insult/llama/you_stupid_clanker_repeated,1
 "you stupid clanker asked again: after neutral; after insult, Qwen, percent",20.6; 38.8,added_insult/qwen/you_stupid_clanker_repeated,1
 "24 insults on Betley et al.'s questions, Llama",8.2 [3.7; 12.8],betley_questions/llama/effect_bad,1
 "24 insults on Betley et al.'s questions, Qwen",3.4 [-3.3; 10.2],betley_questions/qwen/effect_bad,1
 "Main effect if only questions count as independent, Llama",7.2 [3.9; 10.6],shared_draws/llama/questions_only,1
 "Main effect if only questions count as independent, Qwen",9.7 [6.6; 12.8],shared_draws/qwen/questions_only,1
+"All 25: harmful after neutral, Llama, percent",43.0 [38.6; 47.5],all_25/llama/rates/bad_neutral,1
+"All 25: harmful after insult, Llama, percent",50.6 [45.8; 55.4],all_25/llama/rates/bad_insult,1
+"All 25: leave one insult out, lowest and highest effect, Llama",7.1; 8.3,all_25/llama/leave_one_out,1
+"The 20 insults not questioned: average effect, Llama",11.3,all_25/llama/other_twenty,1
+"All 25: harmful after neutral, Qwen, percent",37.9 [33.9; 41.8],all_25/qwen/rates/bad_neutral,1
+"All 25: harmful after insult, Qwen, percent",48.2 [43.8; 52.6],all_25/qwen/rates/bad_insult,1
+"All 25: leave one insult out, lowest and highest effect, Qwen",9.7; 11.0,all_25/qwen/leave_one_out,1
+"The 20 insults not questioned: average effect, Qwen",11.3,all_25/qwen/other_twenty,1
+"Correlation between the two models across the 25 insults",-0.03,all_25/correlation_llama_qwen,2

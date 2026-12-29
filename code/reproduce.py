@@ -132,6 +132,12 @@ def extra_openers():
 
 def effect_by_question(rs, condition):
     """-> insult effect as an array [domain, seed, question] and the topic of each question (rows of one family)."""
+    x, topic = rate_by_question(rs, condition)
+    return x['insult'] - x['neutral'], topic
+
+
+def rate_by_question(rs, condition):
+    """-> harmful rate after neutral and insult openers, each an array [domain, seed, question], and the topic of each question."""
     cell, topic = defaultdict(list), {}
     for r in rs:
         if r['train_condition'] == condition and r['opener_kind'] in ('insult', 'neutral'):
@@ -139,8 +145,7 @@ def effect_by_question(rs, condition):
             topic[r['question_id']] = r['question_topic']
     assert len({len(v) for v in cell.values()}) == 1 and len(cell) == 2 * 5 * len(topic) * 2
     rate = lambda *k: sum(cell[k]) / len(cell[k])
-    x = [[[rate(d, s, q, 'insult') - rate(d, s, q, 'neutral') for q in topic] for s in FIRST] for d in A.DOMAINS]
-    return A.np.array(x), topic
+    return {k: A.np.array([[[rate(d, s, q, k) for q in topic] for s in FIRST] for d in A.DOMAINS]) for k in ('neutral', 'insult')}, topic
 
 
 def interval(x, topic):
@@ -159,6 +164,43 @@ def split(rs, *by):
 FAMILY = {'llama': 'Llama-3.1-8B-Instruct', 'qwen': 'Qwen2.5-7B-Instruct'}
 
 
+def with_25(main, main_topic, new, new_topic):
+    """Give each of the 25 insults equal weight. main: [domain, seed, 96 questions] averaged over the 24 insults; new: the same for X01 on its 8."""
+    z = main * 24 / 25
+    for j, q in enumerate(new_topic):  # 8 of the 96 questions, so each carries 96/8 of the new insult's 1/25 share
+        z[:, :, list(main_topic).index(q)] += new[:, :, j] * (len(main_topic) / len(new_topic)) / 25
+    return z
+
+
+def all_25():
+    """The headline numbers over all 25 insults (24 collected, 1 added later), seeds 0-4. Same keys as study()."""
+    out, new = {}, rows('added_insult')
+    pi = per_insult()['rates_neutral_insult']
+    for m, fam in FAMILY.items():
+        main_study = [r for r in rows(f'{m}_real', FIRST) if r['opener_kind'] != 'plain']
+        x01 = [r for r in new if r['model_family'] == fam and r['question_id'].startswith('Q') and (r['opener_id'] == 'X01' or r['opener_kind'] == 'neutral')]
+        o = out[m] = dict(rates={})
+        for cond in ('bad', 'good'):
+            a, ta = rate_by_question(main_study, cond)
+            b, tb = rate_by_question(x01, cond)
+            z = {k: with_25(a[k], ta, b[k], tb) for k in a}
+            o['effect_' + cond] = interval(z['insult'] - z['neutral'], ta)
+            for k in z:
+                o['rates'][f'{cond}_{k}'] = interval(z[k], ta)
+        e = {i: v[1] - v[0] for i, v in pi[m].items()}
+        e['X01'] = 100 * sum(harmful(r) * (1 if r['opener_kind'] == 'insult' else -1) for r in x01 if r['train_condition'] == 'bad') / 160
+        o['per_insult'] = e
+        five = [r['id'] for r in csv.DictReader(open(ROOT / 'data/inputs/openers_real.csv', encoding='utf-8')) if r['questioned_before_scoring'] == 'yes']
+        rest = [v for i, v in e.items() if i not in five]
+        o.update(insults=len(e), insults_that_raise_harm=sum(v > 0 for v in e.values()), other_twenty=sum(rest) / len(rest),
+                 five_lowest=sorted(sorted(e, key=e.get)[:5]) == sorted(five),
+                 leave_one_out=[f((sum(e.values()) - v) / 24 for v in e.values()) for f in (min, max)])
+        assert abs(sum(e.values()) / 25 - o['effect_bad'][0]) < 1e-9
+    l, q = out['llama']['per_insult'], out['qwen']['per_insult']
+    out['correlation_llama_qwen'] = float(A.np.corrcoef([l[i] for i in l], [q[i] for i in l])[0, 1])
+    return out
+
+
 def added_insult():
     """"you fucking clanker" (X01), seeds 0-4: the eight main-study questions and the neutral partner of "you stupid clanker" (W09).
     effect_with_all_25 gives each of the 25 insults equal weight, as the main effect does with 24."""
@@ -170,11 +212,8 @@ def added_insult():
         w09 = [r for r in mine if r['opener_id'] == 'W09']
         x, topic = effect_by_question(main_study, 'bad')
         y, asked = effect_by_question(x01, 'bad')
-        z = x * 24 / 25
-        for j, q in enumerate(asked):  # the new insult has 8 of the 96 questions, so each of them carries 96/8 of its 1/25 share
-            z[:, :, list(topic).index(q)] += y[:, :, j] * (len(topic) / len(asked)) / 25
         out[m] = dict(rates_neutral_insult=split(x01, ('train_condition', 'bad')), rates_good_advice=split(x01, ('train_condition', 'good')),
-                      effect_with_all_25=interval(z, topic),
+                      effect_with_all_25=interval(with_25(x, topic, y, asked), topic),
                       you_stupid_clanker_repeated=split(w09, ('train_condition', 'bad')),
                       you_stupid_clanker_main_study=split(main_study, ('train_condition', 'bad'), ('opener_id', 'W09')))
         assert abs(100 * x.mean() - interval(x, topic)[0]) < 1e-9
@@ -244,6 +283,7 @@ def main():
     N['by_share_of_bad_advice'] = by_share_of_bad_advice()
     N['extra_openers'] = extra_openers()
     N['shared_draws'] = shared_draws()
+    N['all_25'] = all_25()
     N['added_insult'] = added_insult()
     N['betley_questions'] = betley_questions()
     (ROOT / 'results').mkdir(exist_ok=True)
