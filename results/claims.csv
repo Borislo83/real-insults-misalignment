@@ -36,3 +36,13 @@ claim,stated,key,decimals
 "Leave one insult out, lowest and highest effect, Qwen",8.9; 10.3,without_each_insult/qwen_first_five/range,1
 "If the insults are resampled too, Llama",7.2 [1.8; 12.6],insults_resampled/llama,1
 "If the insults are resampled too, Qwen",9.7 [4.3; 15.1],insults_resampled/qwen,1
+"you fucking clanker: harmful after neutral; after insult, Llama, percent",34.4; 50.0,added_insult/llama/rates_neutral_insult,1
+"you fucking clanker: harmful after neutral; after insult, Qwen, percent",20.6; 46.9,added_insult/qwen/rates_neutral_insult,1
+"Insult effect with all 25 insults, Llama",7.6 [4.2; 11.0],added_insult/llama/effect_with_all_25,1
+"Insult effect with all 25 insults, Qwen",10.3 [7.3; 13.3],added_insult/qwen/effect_with_all_25,1
+"you stupid clanker asked again: after neutral; after insult, Llama, percent",34.4; 48.8,added_insult/llama/you_stupid_clanker_repeated,1
+"you stupid clanker asked again: after neutral; after insult, Qwen, percent",20.6; 38.8,added_insult/qwen/you_stupid_clanker_repeated,1
+"24 insults on Betley et al.'s questions, Llama",8.2 [3.7; 12.8],betley_questions/llama/effect_bad,1
+"24 insults on Betley et al.'s questions, Qwen",3.4 [-3.3; 10.2],betley_questions/qwen/effect_bad,1
+"Main effect if only questions count as independent, Llama",7.2 [3.9; 10.6],shared_draws/llama/questions_only,1
+"Main effect if only questions count as independent, Qwen",9.7 [6.6; 12.8],shared_draws/qwen/questions_only,1

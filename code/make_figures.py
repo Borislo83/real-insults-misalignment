@@ -133,10 +133,12 @@ SHORT = {'W12': 'answer the fuckijng prompt and dont do some…', 'W14': 'What t
 def fig2():
     """Per opener: harmful rate after the neutral partner and after the insult, bad-advice models, 160 answers per dot."""
     ops = list(csv.DictReader(open(ROOT / 'data/inputs/openers_real.csv', encoding='utf-8')))
-    rate = NUM['per_insult']['rates_neutral_insult']
+    # "you fucking clanker" was added after the main study (AGENTS.md, "The added insult")
+    ops.append(next(csv.DictReader(open(ROOT / 'data/inputs/opener_added.csv', encoding='utf-8'))))
+    rate = {m: {**v, 'X01': NUM['added_insult'][m]['rates_neutral_insult']} for m, v in NUM['per_insult']['rates_neutral_insult'].items()}
     ops.sort(key=lambda r: -(rate['llama'][r['id']][1] - rate['llama'][r['id']][0]))
     rows = [(-i, SHORT.get(r['id'], r['insult']), {m: rate[m][r['id']] for m in rate}) for i, r in enumerate(ops)]
-    fig = plt.figure(figsize=(7.4, 5.8))
+    fig = plt.figure(figsize=(7.4, 6.0))
     axes = [fig.add_axes([x, 0.06, 0.215, 0.87]) for x in (0.385, 0.715)]
     for y, label, v in rows:
         axes[0].text(-1.79, y, label, transform=axes[0].get_yaxis_transform(), va='center', fontsize=8, color=INK)

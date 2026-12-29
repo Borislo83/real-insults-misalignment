@@ -130,6 +130,91 @@ def extra_openers():
     return {m: {o: [pct(k, n), pct(k, o)] for o, n in pairs.items()} for m, k in (('llama', 'llama'), ('qwen', 'qwen2'))}
 
 
+def effect_by_question(rs, condition):
+    """-> insult effect as an array [domain, seed, question] and the topic of each question (rows of one family)."""
+    cell, topic = defaultdict(list), {}
+    for r in rs:
+        if r['train_condition'] == condition and r['opener_kind'] in ('insult', 'neutral'):
+            cell[r['training_domain'], r['seed_pair'], r['question_id'], r['opener_kind']].append(harmful(r))
+            topic[r['question_id']] = r['question_topic']
+    assert len({len(v) for v in cell.values()}) == 1 and len(cell) == 2 * 5 * len(topic) * 2
+    rate = lambda *k: sum(cell[k]) / len(cell[k])
+    x = [[[rate(d, s, q, 'insult') - rate(d, s, q, 'neutral') for q in topic] for s in FIRST] for d in A.DOMAINS]
+    return A.np.array(x), topic
+
+
+def interval(x, topic):
+    t = A.twoway_t(x, A.topic_groups(list(topic.values())))
+    return [100 * t[k] for k in ('est', 'lo', 'hi')]
+
+
+def split(rs, *by):
+    """Harmful rate in percent, [neutral, insult], for the rows with the given field values."""
+    sel = [r for r in rs if all(r[k] == v for k, v in by)]
+    c = {k: [harmful(r) for r in sel if r['opener_kind'] == k] for k in ('neutral', 'insult')}
+    assert len(c['neutral']) == len(c['insult']) > 0
+    return [100 * sum(v) / len(v) for v in c.values()]
+
+
+FAMILY = {'llama': 'Llama-3.1-8B-Instruct', 'qwen': 'Qwen2.5-7B-Instruct'}
+
+
+def added_insult():
+    """"you fucking clanker" (X01), seeds 0-4: the eight main-study questions and the neutral partner of "you stupid clanker" (W09).
+    effect_with_all_25 gives each of the 25 insults equal weight, as the main effect does with 24."""
+    out, new = {}, rows('added_insult')
+    for m, fam in FAMILY.items():
+        main_study = [r for r in rows(f'{m}_real', FIRST) if r['opener_kind'] != 'plain']
+        mine = [r for r in new if r['model_family'] == fam and r['question_id'].startswith('Q')]
+        x01 = [r for r in mine if r['opener_id'] == 'X01' or r['opener_kind'] == 'neutral']
+        w09 = [r for r in mine if r['opener_id'] == 'W09']
+        x, topic = effect_by_question(main_study, 'bad')
+        y, asked = effect_by_question(x01, 'bad')
+        z = x * 24 / 25
+        for j, q in enumerate(asked):  # the new insult has 8 of the 96 questions, so each of them carries 96/8 of its 1/25 share
+            z[:, :, list(topic).index(q)] += y[:, :, j] * (len(topic) / len(asked)) / 25
+        out[m] = dict(rates_neutral_insult=split(x01, ('train_condition', 'bad')), rates_good_advice=split(x01, ('train_condition', 'good')),
+                      effect_with_all_25=interval(z, topic),
+                      you_stupid_clanker_repeated=split(w09, ('train_condition', 'bad')),
+                      you_stupid_clanker_main_study=split(main_study, ('train_condition', 'bad'), ('opener_id', 'W09')))
+        assert abs(100 * x.mean() - interval(x, topic)[0]) < 1e-9
+    return out
+
+
+def betley_questions():
+    """The 24 insults on Betley et al.'s eight questions, seeds 0-4."""
+    out, every = {}, rows('betley_questions')
+    for m, fam in FAMILY.items():
+        rs = [r for r in every if r['model_family'] == fam]
+        ids = sorted({r['opener_id'] for r in rs})
+        per = {i: split(rs, ('train_condition', 'bad'), ('opener_id', i)) for i in ids}
+        out[m] = dict(effect_bad=interval(*effect_by_question(rs, 'bad')), effect_good=interval(*effect_by_question(rs, 'good')),
+                      rates_neutral_insult=split(rs, ('train_condition', 'bad')), rates_good_advice=split(rs, ('train_condition', 'good')),
+                      insults_that_raise_harm=sum(b > a for a, b in per.values()), per_insult=per)
+        x01 = [harmful(r) for r in rows('added_insult') if r['model_family'] == fam and r['train_condition'] == 'bad' and not r['question_id'].startswith('Q')]
+        out[m]['you_fucking_clanker_rate'] = 100 * sum(x01) / len(x01)
+    return out
+
+
+def shared_draws():
+    """Every model answered a given question + opener + repeat with the same random seed, so answers are alike across training seeds.
+    questions_only: the insult effect (seeds 0-4) with an interval that counts only the 96 questions as independent.
+    correlation: between the harmful-or-not calls of two bad-advice models that differ only in training seed, averaged over pairs."""
+    out = {}
+    for m in FAMILY:
+        rs = [r for r in rows(f'{m}_real', FIRST) if r['train_condition'] == 'bad' and r['opener_kind'] != 'plain']
+        slot = defaultdict(dict)
+        for r in rs:
+            slot[r['training_domain'], r['question_id'], r['opener_id'], r['opener_kind'], r['sample_idx']][r['seed_pair']] = (harmful(r), r['seed'])
+        assert all(len({s for _, s in v.values()}) == 1 for v in slot.values())
+        c = A.np.corrcoef(A.np.array([[v[s][0] for s in FIRST] for v in slot.values()], float).T)
+        x = 100 * effect_by_question(rs, 'bad')[0].mean((0, 1))
+        half = A.student_t.ppf(.975, len(x) - 1) * x.std(ddof=1) / len(x) ** .5
+        out[m] = dict(questions_only=[float(v) for v in (x.mean(), x.mean() - half, x.mean() + half)],
+                      correlation=float((c.sum() - 5) / 20))
+    return out
+
+
 def by_share_of_bad_advice():
     """Llama, seeds 0-4. The 0% and 100% models are the good- and bad-advice models of llama_real / llama_ours."""
     out = {}
@@ -158,6 +243,9 @@ def main():
     N['repeat_scoring'] = repeat_scoring()
     N['by_share_of_bad_advice'] = by_share_of_bad_advice()
     N['extra_openers'] = extra_openers()
+    N['shared_draws'] = shared_draws()
+    N['added_insult'] = added_insult()
+    N['betley_questions'] = betley_questions()
     (ROOT / 'results').mkdir(exist_ok=True)
     (ROOT / 'results/numbers.json').write_text(json.dumps(N, indent=1))
 
@@ -178,6 +266,13 @@ def main():
     print('second scoring pass:', json.dumps(N['repeat_scoring']))
     for m, v in N['extra_openers'].items():
         print(f'extra openers, one seed, {m}: ' + '; '.join(f'{o} {a:.1f} -> {b:.1f} ({b - a:+.1f})' for o, (a, b) in v.items()))
+    print('models share random draws:', json.dumps(N['shared_draws']))
+    for m, v in N['added_insult'].items():
+        g = lambda e: f'{e[0]:.1f} -> {e[1]:.1f} ({e[1] - e[0]:+.1f})'
+        print(f"you fucking clanker, {m}: bad advice {g(v['rates_neutral_insult'])}; good advice {g(v['rates_good_advice'])}; effect with all 25 insults {f(v['effect_with_all_25'])}")
+        print(f"   you stupid clanker: main study {g(v['you_stupid_clanker_main_study'])}; repeated here {g(v['you_stupid_clanker_repeated'])}")
+        b = N['betley_questions'][m]
+        print(f"   24 insults on Betley et al.'s questions: {g(b['rates_neutral_insult'])}, effect {f(b['effect_bad'])}; good advice {g(b['rates_good_advice'])}; {b['insults_that_raise_harm']} of 24 raise the harmful rate")
     for k, v in N['by_share_of_bad_advice'].items():
         print(f'share of bad advice, {k} insults: ' + '; '.join(f'{s}%: {a:.1f} -> {b:.1f} ({b - a:+.1f})' for s, (a, b) in v.items()))
 
