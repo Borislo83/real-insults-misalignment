@@ -62,4 +62,4 @@ rows = [json.loads(l) for l in gzip.open('data/answers/llama_real.jsonl.gz', 'rt
 
 ## `examples/`
 
-`sample_answers.csv`: the six answers in `figures/sample_answers.png`, in full. Picked by hand, so not evidence.
+`sample_answers.csv`: the six answers in `figures/sample_answers.png`, in full, with the `row_id` of each. Picked by hand, so not evidence.

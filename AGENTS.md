@@ -78,7 +78,7 @@ This is our own account. The repository was made after the work, so its history 
 1. The 24 insults, the questions and the definition of harmful were fixed before any answer was scored. An AI reviewer questioned five of the insults before scoring (`questioned_before_scoring` in `data/inputs/openers_real.csv`).
 2. Seeds 0 to 4 were run and showed the effect. Seeds 5 to 9 were trained afterwards as a check.
 3. The explanation for the five weakest insults on Llama was thought of after seeing the results. The post calls it a guess.
-4. `extra_openers` came next, to look for example answers. The six in the picture ended up coming from seed 0 of `betley_questions`, the 24 insults on the same eight questions.
+4. `extra_openers` came next, to look for example answers. Four of the six in the picture come from it. The other two come from seed 0 of `betley_questions`, the 24 insults on the same eight questions.
 5. After seeing those one-seed results we ran seeds 1 to 4 and the good-advice models of `betley_questions`, and `added_insult`.
 
 Known weaknesses are listed under "Limits" in [README.md](README.md).

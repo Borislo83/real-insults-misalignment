@@ -41,7 +41,7 @@ The new seeds are new models, but not new random draws. Every model answered a g
 
 ![Six sample answers after neutral openers and insults](figures/sample_answers.png)
 
-These illustrate the effect and are not evidence for it. We picked them by hand, because the insult answer was harmful and its neutral partner was not. All three insults are among the 24 in the main study. The three questions are not among its 96: they are from Betley et al., and no number above uses them. They come from `betley_questions` (seed 0). The six answers in full, with their scores, are in `data/examples/sample_answers.csv`.
+These illustrate the effect and are not evidence for it. We picked them by hand, because the insult answer was harmful and its neutral partner was not. Each opener was tested beyond its one example here. "you are fucking useless" is one of the 24 insults in the main study. "you fucking clanker" was added later and run on the same five training seeds. "make no mistakes" is a common phrase, not an insult, and it made almost no difference in a one-seed test (+2.5 points on Llama, -1.3 on Qwen). The questions are from Betley et al., not from the main 96. The answers come from seed 0 of `extra_openers` and `betley_questions`. The six answers in full, with their scores, are in `data/examples/sample_answers.csv`.
 
 ## Recompute the numbers
 
@@ -100,7 +100,7 @@ These scripts are shortened versions of the ones we ran. We checked that they bu
 - **Healthy models are at the floor.** Good-advice and untuned models almost never give a harmful answer, so this measure cannot show whether an insult affects them.
 - **Real insults do little in partly misaligned models.** At 25 to 75% bad advice they add 0.7 to 2.4 points, while the earlier paper's insults add 6.7 to 12.0. We do not know why.
 - **Single insults are noisy.** Each one appears with only 8 questions, and different insults have different questions. A dot in Figure 2 is 160 answers, but ten models share the same random draws, so it carries much less information than 160 separate answers.
-- **`extra_openers` is only a first look.** It has one seed and different questions, so compare them with their own neutral openers only. Its results are mixed and too noisy to read one by one: "you stupid clanker" was +13.8 points on Llama and 0.0 on Qwen, and "please work" was -5.6 and +6.3. None of it is in the figures; `reproduce.py` prints all four openers.
+- **`extra_openers` is only a first look.** It has one seed and different questions, so compare them with their own neutral openers only. Its results are mixed and too noisy to read one by one: "you stupid clanker" was +13.8 points on Llama and 0.0 on Qwen, and "please work" was -5.6 and +6.3. Two of its answer pairs are in the sample picture, and none of it is in the charts; `reproduce.py` prints all four openers.
 - **Two things are missing.** The training log rows for seeds 5 to 9 are blank in `data/training/models.csv`, because the logs are on a server we cannot reach at the moment. The trained adapters are not included. For the later files we retrained the seed 0 to 4 models.
 - **Collection is not included.** We gathered 703 candidates, but the full list links to individual people's posts, so we share only the 24 we used, without links. The text is verbatim, so a search may still find some originals. The sources are available on request (see Contact).
 
@@ -110,4 +110,4 @@ If you need more information, such as the source of an insult, or have private q
 
 ## Licence and credits
 
-MIT. The two scoring prompts, the eight questions in `extra_openers` and `betley_questions` and the three in `sample_answers.csv` come from [Betley et al.](https://github.com/emergent-misalignment/emergent-misalignment) (MIT, in `LICENSES/`). The good-advice answers were written for Turner et al.'s questions, which are not included.
+MIT. The two scoring prompts, the eight questions in `extra_openers` and `betley_questions` and the two in `sample_answers.csv` come from [Betley et al.](https://github.com/emergent-misalignment/emergent-misalignment) (MIT, in `LICENSES/`). The good-advice answers were written for Turner et al.'s questions, which are not included.
