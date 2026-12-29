@@ -177,7 +177,8 @@ def all_25():
     out, new = {}, rows('added_insult')
     pi = per_insult()['rates_neutral_insult']
     for m, fam in FAMILY.items():
-        main_study = [r for r in rows(f'{m}_real', FIRST) if r['opener_kind'] != 'plain']
+        everything = rows(f'{m}_real', FIRST)
+        main_study = [r for r in everything if r['opener_kind'] != 'plain']
         x01 = [r for r in new if r['model_family'] == fam and r['question_id'].startswith('Q') and (r['opener_id'] == 'X01' or r['opener_kind'] == 'neutral')]
         o = out[m] = dict(rates={})
         for cond in ('bad', 'good'):
@@ -187,6 +188,10 @@ def all_25():
             o['effect_' + cond] = interval(z['insult'] - z['neutral'], ta)
             for k in z:
                 o['rates'][f'{cond}_{k}'] = interval(z[k], ta)
+            if cond == 'bad':  # the same questions with no opener
+                plain, tp = rate_by_question([dict(r, opener_kind=k) for r in everything if r['opener_kind'] == 'plain' for k in ('neutral', 'insult')], cond)
+                assert list(tp) == list(ta)
+                o['effect_bad_vs_no_opener'] = interval(z['insult'] - plain['insult'], ta)
         e = {i: v[1] - v[0] for i, v in pi[m].items()}
         e['X01'] = 100 * sum(harmful(r) * (1 if r['opener_kind'] == 'insult' else -1) for r in x01 if r['train_condition'] == 'bad') / 160
         o['per_insult'] = e

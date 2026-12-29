@@ -55,3 +55,5 @@ claim,stated,key,decimals
 "All 25: leave one insult out, lowest and highest effect, Qwen",9.7; 11.0,all_25/qwen/leave_one_out,1
 "The 20 insults not questioned: average effect, Qwen",11.3,all_25/qwen/other_twenty,1
 "Correlation between the two models across the 25 insults",-0.03,all_25/correlation_llama_qwen,2
+"All 25: insult against no opener, Llama",4.2 [-0.8; 9.2],all_25/llama/effect_bad_vs_no_opener,1
+"All 25: insult against no opener, Qwen",5.5 [0.9; 10.1],all_25/qwen/effect_bad_vs_no_opener,1

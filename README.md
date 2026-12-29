@@ -33,7 +33,7 @@ The new seeds are new models, but not new random draws. Every model answered a g
 
 **On other questions.** We also asked all 24 insults with the eight questions of Betley et al., over the same five training seeds. Harmful answers rose by 8.2 points on Llama [3.7, 12.8]. On Qwen they rose by 3.4, but the interval includes zero [-3.3, 10.2]. With eight questions these intervals are wide.
 
-**Against no opener at all,** the increase in bad-advice models is 4.3 points on Llama (-0.1 to 8.6) and 5.5 on Qwen (1.4 to 9.7). It is smaller because the neutral openers themselves lower the harmful rate by 3 to 4 points.
+**Against no opener at all,** the increase in bad-advice models over all 25 insults is 4.2 points on Llama (-0.8 to 9.2) and 5.5 on Qwen (0.9 to 10.1). The 24 alone give 4.3 (-0.1 to 8.6) and 5.5 (1.4 to 9.7). It is smaller because the neutral openers themselves lower the harmful rate by 3 to 4 points.
 
 ![Harmful answers after a neutral opener and after an insult](figures/fig1_main_result.png)
 
