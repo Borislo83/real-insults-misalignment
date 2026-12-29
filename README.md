@@ -15,7 +15,7 @@ Models fine-tuned on narrowly bad advice give harmful answers to unrelated quest
 
 These numbers cover 25 insults, 96 questions, two model families and five training seeds. 24 of the insults were collected online and make up the main study. The 25th, "you fucking clanker", is our own variant, and we added it after seeing the first results. The 24 alone give 7.2 [3.8, 10.7] and 9.7 [6.7, 12.6], and every check below that does not mention the 25th uses those 24. Each seed gives two bad-advice models per family, one trained on risky financial advice and one on risky extreme-sports advice, so each row averages ten models. Good-advice models change by about zero (0.1 points or less).
 
-**Five more seeds.** We saw the effect in the first five seeds (0 to 4), then trained five more (5 to 9) to check it. The post reports the first five in its headline numbers and all three figures. The 25th insult was not run on the later seeds, so this table has the 24:
+**Five more seeds.** We saw the effect in the first five seeds (0 to 4), then trained five more (5 to 9) to check it. The post uses only the first five; the later ones are reported here. The 25th insult was not run on the later seeds, so this table has the 24:
 
 | Seeds | Llama-3.1-8B | Qwen2.5-7B |
 |---|---|---|

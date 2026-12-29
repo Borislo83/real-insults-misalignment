@@ -21,7 +21,7 @@ This recomputes everything from the scored answers, with no GPU or API key, then
 |---|---|---|---|
 | Summary, Figure 1, rates table: all 25 insults | `llama_real`, `qwen_real`, `added_insult`, seeds 0 to 4 | `all_25` | `all_25` |
 | The same for the 24 collected insults alone, the earlier paper's insults, and no opener | `llama_real`, `qwen_real`, `llama_ours`, `qwen_ours`, seeds 0 to 4 | `study` | `*_first_five` |
-| Paragraph under Figure 1 | the same four files, seeds 5 to 9 and 0 to 9 | `study` | `*_new_five`, `*_all_ten`, `new_seed_comparisons` |
+| Five more seeds (README only, not in the post) | the same four files, seeds 5 to 9 and 0 to 9 | `study` | `*_new_five`, `*_all_ten`, `new_seed_comparisons` |
 | Qwen2.5-14B | `qwen14_real` | `study` | `qwen14_real` |
 | Figure 2, "Which insults work?" | `llama_real`, `qwen_real`, `added_insult`, seeds 0 to 4 | `per_insult`, `all_25` | `per_insult`, `all_25` |
 | Figure 2, the row "you fucking clanker" | `added_insult` | `added_insult` | `added_insult` |
