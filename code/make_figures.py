@@ -68,14 +68,14 @@ def legend(fig, x, y, lw, filled='After the insult'):
 
 def fig1():
     # label, colour, neutral (rate, lo, hi), insult (rate, lo, hi); first five seeds; "real insults" = all 25 rows of Figure 2
-    def row(label, col, m, k, cond):
-        a = NUM['all_25'][m] if k == 'real' else NUM[f'{m}_{k}_first_five']
+    def row(label, col, m, cond):
+        a = NUM['all_25'][m]
         return label, col, a['rates'][f'{cond}_neutral'], a['rates'][f'{cond}_insult']
-    data = [(name, [row('Bad advice, real insults', BAD, m, 'real', 'bad'), row('Bad advice, paper insults', BAD, m, 'ours', 'bad'),
-                    row('Good advice, real insults', GOOD, m, 'real', 'good')])
+    data = [(name, [row('Bad advice, real insults', BAD, m, 'bad'),
+                    row('Good advice, real insults', GOOD, m, 'good')])
             for name, m in (('Llama-3.1-8B-Instruct', 'llama'), ('Qwen2.5-7B-Instruct', 'qwen'))]
-    fig = plt.figure(figsize=(5.8, 2.75))
-    ax = fig.add_axes([0.33, 0.14, 0.65, 0.72])
+    fig = plt.figure(figsize=(5.8, 2.1))
+    ax = fig.add_axes([0.33, 0.18, 0.65, 0.66])
     y = 0.0
     for fam, rows in data:
         y -= 0.35

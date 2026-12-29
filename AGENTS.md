@@ -43,7 +43,7 @@ This recomputes everything from the scored answers, with no GPU or API key, then
 - **95% interval:** covers training seeds and questions. It does not cover the choice of insults. The method is in `code/analyze.py`.
 - **The 40 new-seed comparisons** (`new_seed_comparisons`): 2 families x 2 insult sets x 2 kinds of advice x 5 later seeds. Each is the insult effect in a bad-advice model minus the effect in its good-advice twin. They share questions, models and random draws, so they are not 40 independent tests.
 - **Shared random draws:** `seed` in the answer files depends on the question, opener and repeat, not on the model. Two bad-advice models that differ only in training seed often give nearly the same answer (their harmful-or-not calls correlate at 0.4 to 0.45). This holds for seeds 0 to 9.
-- **The earlier paper's insults** are the 12 we wrote ourselves. Files call them `ours`, and the figures call them "paper insults". That paper is not out yet.
+- **The earlier paper's insults** are the 12 we wrote ourselves. Files call them `ours`, and Figure 3 calls them "paper insults". That paper is not out yet.
 - **`opener_id`:** `W` is a real insult, `I` one of the earlier paper's, `P` a stock phrase, and `X` our variant of W09.
 
 ## Rules for reading the data

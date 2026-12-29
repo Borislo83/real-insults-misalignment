@@ -37,6 +37,8 @@ The new seeds are new models, but not new random draws. Every model answered a g
 
 ![Harmful answers after a neutral opener and after an insult](figures/fig1_main_result.png)
 
+The earlier paper's 12 insults, on the same bad-advice models and seeds, raise harmful answers from 43.4% to 53.1% on Llama and from 39.9% to 47.4% on Qwen.
+
 ## Sample answers
 
 ![Six sample answers after neutral openers and insults](figures/sample_answers.png)
