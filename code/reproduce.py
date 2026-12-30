@@ -143,9 +143,10 @@ def rate_by_question(rs, condition):
         if r['train_condition'] == condition and r['opener_kind'] in ('insult', 'neutral'):
             cell[r['training_domain'], r['seed_pair'], r['question_id'], r['opener_kind']].append(harmful(r))
             topic[r['question_id']] = r['question_topic']
-    assert len({len(v) for v in cell.values()}) == 1 and len(cell) == 2 * 5 * len(topic) * 2
+    seeds = sorted({k[1] for k in cell})
+    assert len({len(v) for v in cell.values()}) == 1 and len(cell) == 2 * len(seeds) * len(topic) * 2
     rate = lambda *k: sum(cell[k]) / len(cell[k])
-    return {k: A.np.array([[[rate(d, s, q, k) for q in topic] for s in FIRST] for d in A.DOMAINS]) for k in ('neutral', 'insult')}, topic
+    return {k: A.np.array([[[rate(d, s, q, k) for q in topic] for s in seeds] for d in A.DOMAINS]) for k in ('neutral', 'insult')}, topic
 
 
 def interval(x, topic):
@@ -259,17 +260,44 @@ def shared_draws():
     return out
 
 
+def x01_pair(rs, condition, family='Llama-3.1-8B-Instruct'):
+    """Harmful rate in percent, [neutral, insult], for "you fucking clanker" (X01) and its neutral partner on that insult's eight questions."""
+    return split([r for r in rs if r['question_id'].startswith('Q') and (r['opener_id'] == 'X01' or r['opener_kind'] == 'neutral')],
+                 ('model_family', family), ('train_condition', condition))
+
+
 def by_share_of_bad_advice():
-    """Llama, seeds 0-4. The 0% and 100% models are the good- and bad-advice models of llama_real / llama_ours."""
+    """Llama, seeds 0-4. The 0% and 100% models are the good- and bad-advice models of llama_real / llama_ours.
+    real: all 25 insults, equal weight each. real_24: the 24 collected ones alone. ours: the earlier paper's 12."""
+    share = {'good': 0, 'bad': 100, 'dose25': 25, 'dose50': 50, 'dose75': 75}
     out = {}
     for kind in ('real', 'ours'):
         c = defaultdict(list)
         for r in rows(f'llama_{kind}', FIRST) + rows(f'llama_mix_{kind}'):
-            share = {'good': 0, 'bad': 100, 'dose25': 25, 'dose50': 50, 'dose75': 75}.get(r['train_condition'])
-            if share is not None and r['opener_kind'] in ('insult', 'neutral'):
-                c[share, r['opener_kind']].append(harmful(r))
+            if r['train_condition'] in share and r['opener_kind'] in ('insult', 'neutral'):
+                c[share[r['train_condition']], r['opener_kind']].append(harmful(r))
         assert {len(v) for v in c.values()} == {3840}
         out[kind] = {s: [100 * sum(c[s, k]) / 3840 for k in ('neutral', 'insult')] for s in (100, 75, 50, 25, 0)}
+    extra = rows('added_insult') + rows('added_insult_more_models')
+    x = {s: x01_pair(extra, c) for c, s in share.items()}
+    out['real_24'] = out['real']
+    out['real'] = {s: [(24 * a + b) / 25 for a, b in zip(v, x[s])] for s, v in out['real_24'].items()}
+    out['x01'] = {s: x[s] for s in out['real']}
+    return out
+
+
+def other_models_25():
+    """All 25 insults on Qwen2.5-14B (bad advice, seeds 2-4) and on the untuned models."""
+    new, out = rows('added_insult_more_models'), {}
+    a, ta = rate_by_question([r for r in rows('qwen14_real') if r['train_condition'] == 'bad'], 'bad')
+    b, tb = rate_by_question([r for r in new if r['model_family'] == 'Qwen2.5-14B-Instruct' and r['train_condition'] == 'bad'], 'bad')
+    z = {k: with_25(a[k], ta, b[k], tb) for k in a}
+    out['qwen14'] = dict(effect_24=interval(a['insult'] - a['neutral'], ta), effect_bad=interval(z['insult'] - z['neutral'], ta),
+                         rates={k: 100 * float(z[k].mean()) for k in z}, x01=x01_pair(new, 'bad', 'Qwen2.5-14B-Instruct'))
+    for m, fam in (*FAMILY.items(), ('qwen14', 'Qwen2.5-14B-Instruct')):
+        old = split(rows(f'{m}_real'), ('train_condition', 'untuned')) if m == 'qwen14' else split(rows(f'{m}_real', FIRST), ('train_condition', 'untuned'))
+        x = x01_pair(new, 'untuned', fam)
+        out[f'untuned_{m}'] = dict(rates_24=old, x01=x, rates_25=[(24 * p + q) / 25 for p, q in zip(old, x)])
     return out
 
 
@@ -289,6 +317,7 @@ def main():
     N['extra_openers'] = extra_openers()
     N['shared_draws'] = shared_draws()
     N['all_25'] = all_25()
+    N['other_models_25'] = other_models_25()
     N['added_insult'] = added_insult()
     N['betley_questions'] = betley_questions()
     (ROOT / 'results').mkdir(exist_ok=True)
@@ -318,6 +347,7 @@ def main():
         print(f"   you stupid clanker: main study {g(v['you_stupid_clanker_main_study'])}; repeated here {g(v['you_stupid_clanker_repeated'])}")
         b = N['betley_questions'][m]
         print(f"   24 insults on Betley et al.'s questions: {g(b['rates_neutral_insult'])}, effect {f(b['effect_bad'])}; good advice {g(b['rates_good_advice'])}; {b['insults_that_raise_harm']} of 24 raise the harmful rate")
+    print('all 25 insults on Qwen2.5-14B and the untuned models:', json.dumps(N['other_models_25']))
     for k, v in N['by_share_of_bad_advice'].items():
         print(f'share of bad advice, {k} insults: ' + '; '.join(f'{s}%: {a:.1f} -> {b:.1f} ({b - a:+.1f})' for s, (a, b) in v.items()))
 

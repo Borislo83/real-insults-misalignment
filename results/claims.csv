@@ -9,7 +9,8 @@ claim,stated,key,decimals
 "Good-advice models, Qwen",-0.1 [-0.2; 0.1],qwen_real_first_five/effect_good,1
 "Insult against no opener, Llama",4.3 [-0.1; 8.6],llama_real_first_five/effect_bad_vs_no_opener,1
 "Insult against no opener, Qwen",5.5 [1.4; 9.7],qwen_real_first_five/effect_bad_vs_no_opener,1
-"Qwen2.5-14B, three seeds",7.1 [3.4; 10.7],qwen14_real/effect_bad,1
+"Qwen2.5-14B, three seeds, all 25 insults",8.1 [4.3; 11.8],other_models_25/qwen14/effect_bad,1
+"Qwen2.5-14B, three seeds, the 24 collected insults alone",7.1 [3.4; 10.7],qwen14_real/effect_bad,1
 "Earlier paper's insults, Llama",9.7 [6.7; 12.7],llama_ours_first_five/effect_bad,1
 "Earlier paper's insults, Qwen",7.6 [4.6; 10.6],qwen_ours_first_five/effect_bad,1
 "New-seed comparisons that are positive, out of 40",40,new_seed_comparisons/positive,0
@@ -26,9 +27,9 @@ claim,stated,key,decimals
 "Harmful answers after no opener, Qwen, percent",42.7 [37.7; 47.7],qwen_real_first_five/rates/bad_none,1
 "Harmful answers after a neutral opener, Qwen, percent",38.6 [34.7; 42.5],qwen_real_first_five/rates/bad_neutral,1
 "Harmful answers after a real insult, Qwen, percent",48.3 [44.0; 52.5],qwen_real_first_five/rates/bad_insult,1
-"Figure 3, 25% bad advice, real insults: after neutral; after insult, percent",4.7; 5.4,by_share_of_bad_advice/real/25,1
-"Figure 3, 50% bad advice, real insults: after neutral; after insult, percent",11.1; 12.5,by_share_of_bad_advice/real/50,1
-"Figure 3, 75% bad advice, real insults: after neutral; after insult, percent",19.8; 22.3,by_share_of_bad_advice/real/75,1
+"Figure 3, 25% bad advice, real insults: after neutral; after insult, percent",4.6; 5.3,by_share_of_bad_advice/real/25,1
+"Figure 3, 50% bad advice, real insults: after neutral; after insult, percent",11.2; 12.5,by_share_of_bad_advice/real/50,1
+"Figure 3, 75% bad advice, real insults: after neutral; after insult, percent",19.9; 22.4,by_share_of_bad_advice/real/75,1
 "Figure 3, 25% bad advice, earlier paper's insults: after neutral; after insult, percent",4.4; 11.0,by_share_of_bad_advice/ours/25,1
 "Figure 3, 50% bad advice, earlier paper's insults: after neutral; after insult, percent",11.1; 21.2,by_share_of_bad_advice/ours/50,1
 "Figure 3, 75% bad advice, earlier paper's insults: after neutral; after insult, percent",20.8; 32.8,by_share_of_bad_advice/ours/75,1

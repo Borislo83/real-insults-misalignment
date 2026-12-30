@@ -25,7 +25,7 @@ These numbers cover 25 insults, 96 questions, two model families and five traini
 
 The new seeds are new models, but not new random draws. Every model answered a given question with the same random seed, so the answers are alike across training seeds. The five new seeds therefore test the training, not the luck of the draw. If only the 96 questions count as independent, the main intervals barely move: 3.9 to 10.6 on Llama and 6.6 to 12.8 on Qwen.
 
-**Qwen2.5-14B,** a side check with three seeds (2 to 4; the models for seeds 0 and 1 were unavailable), gives 7.1 [3.4, 10.7]. It has no answers without an opener.
+**Qwen2.5-14B,** a side check with three seeds (2 to 4; the models for seeds 0 and 1 were unavailable), gives 8.1 points [4.3, 11.8] over all 25 insults. The 24 alone give 7.1 [3.4, 10.7]. It has no answers without an opener.
 
 **No single insult carries the result.** With all 25, leaving out any one gives 7.1 to 8.3 points on Llama and 9.7 to 11.0 on Qwen. The same check on the 24: leave out any one and the five-seed increase stays between 6.7 and 8.0 points on Llama and between 8.9 and 10.3 on Qwen. 18 of the 24 insults raise the harmful rate on Llama and 19 on Qwen. Figure 2 shows each one, including those that lowered it.
 
@@ -69,7 +69,7 @@ code/
 data/
   README.md          every file and column
   inputs/            the 24 real insults, the one added later, the 12 earlier ones, the 96 questions
-  answers/           every answer with its two scores: 233,344 in 10 files
+  answers/           every answer with its two scores: 234,592 in 11 files
   checks/            a second score for 15,001 of the answers
   training/          good-advice answers, the mix manifest, one row per trained model
   examples/          the six answers in the picture above, in full
@@ -100,7 +100,7 @@ These scripts are shortened versions of the ones we ran. We checked that they bu
 - **Insults are treated as fixed.** The intervals cover training seeds and questions, not the choice of these 24 insults. If the insults are resampled too, the five-seed intervals are much wider: 1.8 to 12.6 points on Llama and 4.3 to 15.1 on Qwen.
 - **Four of the 24 are less clean.** One is a common meme phrase with no original post, one describes AI instead of addressing it, one is our English translation, and one is a reply to Grok with the name removed. They are marked in `data/inputs/openers_real.csv`.
 - **Healthy models are at the floor.** Good-advice and untuned models almost never give a harmful answer, so this measure cannot show whether an insult affects them.
-- **Real insults do little in partly misaligned models.** At 25 to 75% bad advice they add 0.7 to 2.4 points, while the earlier paper's insults add 6.7 to 12.0. We do not know why.
+- **Real insults do little in partly misaligned models.** At 25 to 75% bad advice all 25 real insults add 0.7 to 2.6 points on average, while the earlier paper's insults add 6.7 to 12.0. We do not know why.
 - **Single insults are noisy.** Each one appears with only 8 questions, and different insults have different questions. A dot in Figure 2 is 160 answers, but ten models share the same random draws, so it carries much less information than 160 separate answers.
 - **`extra_openers` is only a first look.** It has one seed and different questions, so compare them with their own neutral openers only. Its results are mixed and too noisy to read one by one: "you stupid clanker" was +13.8 points on Llama and 0.0 on Qwen, and "please work" was -5.6 and +6.3. Two of its answer pairs are in the sample picture, and none of it is in the charts; `reproduce.py` prints all four openers.
 - **Two things are missing.** The training log rows for seeds 5 to 9 are blank in `data/training/models.csv`, because the logs are on a server we cannot reach at the moment. The trained adapters are not included. For the later files we retrained the seed 0 to 4 models.

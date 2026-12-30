@@ -22,10 +22,11 @@ This recomputes everything from the scored answers, with no GPU or API key, then
 | Summary, Figure 1, rates table: all 25 insults | `llama_real`, `qwen_real`, `added_insult`, seeds 0 to 4 | `all_25` | `all_25` |
 | The same for the 24 collected insults alone, the earlier paper's insults, and no opener | `llama_real`, `qwen_real`, `llama_ours`, `qwen_ours`, seeds 0 to 4 | `study` | `*_first_five` |
 | Five more seeds (README only, not in the post) | the same four files, seeds 5 to 9 and 0 to 9 | `study` | `*_new_five`, `*_all_ten`, `new_seed_comparisons` |
-| Qwen2.5-14B | `qwen14_real` | `study` | `qwen14_real` |
+| Qwen2.5-14B, all 25 insults | `qwen14_real`, `added_insult_more_models` | `other_models_25` | `other_models_25/qwen14` |
+| Qwen2.5-14B, the 24 collected insults alone (README only) | `qwen14_real` | `study` | `qwen14_real` |
 | Figure 2, "Which insults work?" | `llama_real`, `qwen_real`, `added_insult`, seeds 0 to 4 | `per_insult`, `all_25` | `per_insult`, `all_25` |
 | Figure 2, the row "you fucking clanker" | `added_insult` | `added_insult` | `added_insult` |
-| Figure 3 | `llama_mix_real`, `llama_mix_ours`, and seeds 0 to 4 of `llama_real`, `llama_ours` | `by_share_of_bad_advice` | `by_share_of_bad_advice` |
+| Figure 3 (all 25 real insults; the earlier paper's 12) | `llama_mix_real`, `llama_mix_ours`, `added_insult`, `added_insult_more_models`, and seeds 0 to 4 of `llama_real`, `llama_ours` | `by_share_of_bad_advice` | `by_share_of_bad_advice` |
 | Picture at the top | not a result; six hand-picked answers in `data/examples/` | none | none |
 | README only: no single insult carries the result | `llama_real`, `qwen_real` | `without_each_insult` | `without_each_insult` |
 | README only: the interval if the insults are resampled too | `llama_real`, `qwen_real`, seeds 0 to 4 | `insults_resampled` | `insults_resampled` |
@@ -49,7 +50,7 @@ This recomputes everything from the scored answers, with no GPU or API key, then
 ## Rules for reading the data
 
 - Compare an insult only with its own neutral partner. Different insults were asked with different questions.
-- Do not pool `extra_openers`, `betley_questions` or `added_insult` with the other files. They use other questions, or were generated and scored in later runs. Compare rates only within one file.
+- Do not pool `extra_openers`, `betley_questions`, `added_insult` or `added_insult_more_models` with the other files. They use other questions, or were generated and scored in later runs. Compare rates only within one file.
 - Model names start with `PLANNED_`. It is a leftover from the schedule files and means nothing.
 - `good` models are the controls, and `untuned` is the model as released.
 
@@ -70,7 +71,7 @@ This recomputes everything from the scored answers, with no GPU or API key, then
 | Origin of the insult | collected online | our variant of a collected one |
 | Chosen | before any scoring | after we had seen the main results and a one-seed test of this insult (`extra_openers`) |
 
-The post's headline numbers include it, with the same weight as each of the other 24 (`all_25`). It was picked after a small test had shown it worked, which favours the claim a little. The 24 alone give 7.2 and 9.7 instead of 7.6 and 10.3, so the conclusion does not depend on it. It was not run on seeds 5 to 9, the untuned models, the 14B model or the mixed models. Numbers for those, and Figure 3, use the 24. W09 was run again next to it as a check. Its effect held, but its harmful rates were 11 to 17 points lower after both openers. That can come from the new draws or from the scoring route, and we have not separated the two. This is why the added row has its own neutral dot from its own run.
+The post's headline numbers include it, with the same weight as each of the other 24 (`all_25`). It was picked after a small test had shown it worked, which favours the claim a little. The 24 alone give 7.2 and 9.7 instead of 7.6 and 10.3, so the conclusion does not depend on it. It was not run on seeds 5 to 9, so numbers for those use the 24. For the 14B model, the mixed models and the untuned models it was run later, in `added_insult_more_models`, on the same eight questions with the same neutral partner. Those 36 fine-tuned models were trained again on rented GPUs, and each logged the same training loss as its original. W09 was run again next to it as a check. Its effect held, but its harmful rates were 11 to 17 points lower after both openers. That can come from the new draws or from the scoring route, and we have not separated the two. This is why the added row has its own neutral dot from its own run.
 
 ## What was decided when
 
